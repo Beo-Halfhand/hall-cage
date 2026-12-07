@@ -1,5 +1,5 @@
 /**
- * In-memory private-state provider — Vision 2026-11-01. Same shape as @odatano/contract-kit's InMemoryPrivateStateProvider,
+ * In-memory private-state provider — 2026-11-01. Same shape as @odatano/contract-kit's InMemoryPrivateStateProvider,
  * which nightgate-tx (escrow-ng) uses. Nothing is written to disk, so there is no password.
  * sworn-escrow keeps no private state between calls: every call gets its sk from .judge-key or the ticket file.
  */

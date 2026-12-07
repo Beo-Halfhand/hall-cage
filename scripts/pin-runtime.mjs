@@ -1,5 +1,5 @@
 /**
- * One copy of @midnight-ntwrk/onchain-runtime-v3 per process — Vision 2026-11-01.
+ * One copy of @midnight-ntwrk/onchain-runtime-v3 per process — 2026-11-01.
  *
  * Why: this repo's install has TWO copies.
  *   - 3.1.2 at the top level, used by compact-runtime 0.16.0 (which asks for "^3.0.0")

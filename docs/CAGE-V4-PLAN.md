@@ -384,7 +384,7 @@ node scripts/cage-balances.mjs <new address>
 **6. Point the Worker at it.** Set `CAGE_ADDRESS` (item 7), deploy the Worker and the rebuilt wallet page, and turn off the drain switch.
 *Check:* `address` in `GET /judge/tables` is the new one.
 
-**7. Start the judge on v4, under launchd,** from the worktree. It gets a fresh `.judge/` there, so the cage #3 journal is left alone. The plist's Worker and token file are the ones the running judge uses (pid 155 today), and the judge stops if the Worker's address isn't the cage's. launchd doesn't read your shell profile, so the endpoints come from `../halfhand-notary/.env`, as `endpoints.mjs` already reads them. Check first that nothing the old judge needed came from the shell.
+**7. Start the judge on v4, under launchd,** from the worktree. It gets a fresh `.judge/` there, so the cage #3 journal is left alone. The plist's Worker and token file are the ones the running judge uses (pid 155 today), and the judge stops if the Worker's address isn't the cage's. launchd doesn't read your shell profile, so the endpoints come from the env file named in `ENDPOINTS_ENV`, as `endpoints.mjs` reads them. Check first that nothing the old judge needed came from the shell.
 
 The old judge has to be gone first (step 3). The label is the same as cage #3's plist on purpose: launchd keeps one job per label, so the two can't both be loaded on one wallet.
 ```bash

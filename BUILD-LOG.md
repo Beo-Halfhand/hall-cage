@@ -42,7 +42,7 @@ Times are the run logs' own; the first `dust-register` block (3254208) is 2:58 P
 — Beobrand Halfhand | 2026-11-02
 
 ## 2026-11-03: cage #3 and the judge service
-Cage #3 `802bf6bb1759ced14f3ffd39dcb56bc6e4051ff09bea1194f9b16967fcfe5bf6` deployed at block 3263942 (roundCap 1000, escape 1800 s, judgeDelay 1800 s, maxRake 0). The judge service ran four tNIGHT tables against the preview Worker: 53 transactions on cage #3 including its deploy, all read back from the indexer. Full receipts: Vision's `tnight-table` report of this date.
+Cage #3 `802bf6bb1759ced14f3ffd39dcb56bc6e4051ff09bea1194f9b16967fcfe5bf6` deployed at block 3263942 (roundCap 1000, escape 1800 s, judgeDelay 1800 s, maxRake 0). The judge service ran four tNIGHT tables against the preview Worker: 53 transactions on cage #3 including its deploy, all read back from the indexer. Full receipts: the builder's own report of this date (not public).
 What the chain taught:
 - An entry with no lines is refused by the node before the pool: Custom error 168, FeeCalculation. Two lines of zero are accepted.
 - A settle built before a player's `stand` lands fails as FailFallible when it lands: fee spent, cage unchanged. The next settle succeeds.

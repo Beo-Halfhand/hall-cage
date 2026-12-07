@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // sealed-cage settleBatch through NIGHTGATE sponsorship (spike step 10, 2026-11-02).
-// Lives in THIS repo. It uses the notary clone (NOTARY_DIR, default ../halfhand-notary) only at runtime, by path:
+// Lives in THIS repo. It uses the notary clone (NOTARY_DIR, required: no default) only at runtime, by path:
 //   - its scripts/lib/{mc,nightgate}.mjs and node_modules/@odatano/nightgate-tx (the sponsor client and tx builder)
 //   - its .env, read by the notary's own loadDotEnv for the NIGHTGATE grant; nothing is copied or printed
 // The transaction is built with the sealed-cage JUDGE wallet's own seed and signed by its cage key, not the notary's wallet.
@@ -14,7 +14,8 @@ import path from 'node:path';
 import os from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-const NOTARY = process.env.NOTARY_DIR ?? path.join(os.homedir(), 'workspace', 'halfhand-notary');
+const NOTARY = process.env.NOTARY_DIR;   // 12-07: required (a default built from the home folder named a private folder layout)
+if (!NOTARY) { console.error('set NOTARY_DIR to the notary clone this runs against. Nothing was sent.'); process.exit(2); }
 const HERE = path.resolve(new URL('..', import.meta.url).pathname);
 const ZK = path.join(HERE, 'build', 'zk-ext', 'sealed-cage');
 const DRY = process.env.DRY === '1';

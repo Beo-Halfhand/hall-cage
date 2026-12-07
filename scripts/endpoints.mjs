@@ -1,7 +1,7 @@
 /**
- * Midnight endpoints for escrow-self.mjs and pot-runner.mjs — Vision 2026-11-01.
+ * Midnight endpoints for escrow-self.mjs and pot-runner.mjs — 2026-11-01.
  * Order per endpoint: MIDNIGHT_* in the shell, then NIGHTGATE_* in the shell, then NIGHTGATE_* in ENDPOINTS_ENV
- * (default ../halfhand-notary/.env, the file escrow-ng and the notary already use for the Blockfrost node + indexer).
+ * (an env file you name; no default. Point it at the file your NIGHTGATE setup already uses for its node + indexer).
  * Only these three names are read from that file: NIGHTGATE_NODE_URL, NIGHTGATE_INDEXER_HTTP_URL, NIGHTGATE_INDEXER_WS_URL.
  * No seed, token or other value is read. Values are never printed: describe() gives the variable name and the host only.
  * There is no fallback to the public rpc.preprod.midnight.network node (the 10-28 node) or the public indexer (gone since 10-09).
@@ -10,13 +10,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-const FILE = process.env.ENDPOINTS_ENV ?? join(homedir(), "workspace", "halfhand-notary", ".env");
+const FILE = process.env.ENDPOINTS_ENV || null;   // 12-07: no default path (it named a private repo's .env in a public one)
 const FROM_FILE = ["NIGHTGATE_NODE_URL", "NIGHTGATE_INDEXER_HTTP_URL", "NIGHTGATE_INDEXER_WS_URL"];
 const short = (f) => f.replace(homedir(), "~");
 
 function fileValues() {
   const out = {};
-  if (!existsSync(FILE)) return out;
+  if (!FILE || !existsSync(FILE)) return out;
   for (const line of readFileSync(FILE, "utf8").split("\n")) {
     const m = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(line);
     if (m && FROM_FILE.includes(m[1])) out[m[1]] = m[2].replace(/^(['"])(.*)\1$/, "$2");
@@ -38,7 +38,7 @@ export function loadEndpoints() {
       if (process.env[n]) return { value: process.env[n], src: `${n} (shell)` };
       if (f[n]) return { value: f[n], src: `${n} (${short(FILE)})` };
     }
-    return { value: null, src: `none of ${names.join(" / ")} set (shell or ${short(FILE)})` };
+    return { value: null, src: `none of ${names.join(" / ")} set (shell${FILE ? ` or ${short(FILE)}` : "; no ENDPOINTS_ENV file named"})` };
   };
   const node = pick("MIDNIGHT_NODE_WS", "NIGHTGATE_NODE_URL");
   const indexer = pick("MIDNIGHT_INDEXER", "NIGHTGATE_INDEXER_HTTP_URL");

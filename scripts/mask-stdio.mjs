@@ -1,5 +1,5 @@
 /**
- * Masks secrets in everything this process writes to stdout/stderr — Vision 2026-11-01 (from halfhand-notary/references/mask-stdio.mjs, 10-30).
+ * Masks secrets in everything this process writes to stdout/stderr — 2026-11-01 (from halfhand-notary/references/mask-stdio.mjs, 10-30).
  * Library log lines bypass a script's own logging: polkadot's RPC-CORE / API-WS loggers print
  * "disconnected from wss://…?project_id=…" straight to console.error from the wallet SDK's WsProvider.
  * Import it FIRST (before anything that can log). Masks the Blockfrost project id (query param or bare night<network><32>),
