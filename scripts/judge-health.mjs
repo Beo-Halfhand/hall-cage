@@ -45,7 +45,7 @@ export function health(lines, { now = Date.now(), maxSecs = MAX, expect = null }
   return { code: bad ? 1 : 0, lines: out };
 }
 
-if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const r = health(tail(LOG), { expect: arg('expect', null)?.split(',').map((x) => x.trim()).filter(Boolean) ?? null });
   for (const l of r.lines) console.log(l);
   process.exit(r.code);

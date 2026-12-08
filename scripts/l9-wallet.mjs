@@ -101,7 +101,7 @@ export async function openWallet(who, log = console.log, { wait = true } = {}) {
 
 export const latestState = (wallet) => Rx.firstValueFrom(wallet.state());
 
-if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const [who, mode = 'sync'] = process.argv.slice(2);
   if (!/^[a-z0-9_-]{1,16}$/i.test(who ?? '')) throw new Error('usage: l9-wallet.mjs <wallet> sync');
   const t0 = Date.now();

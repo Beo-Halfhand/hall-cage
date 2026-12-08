@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,5 +89,20 @@ test('fill fails loudly on one wrong verifier key, and copies nothing', { skip: 
     assert.match(r.stderr, /settleBatch: verifier key sha256/);
     assert.match(r.stderr, /CAGE-L8: NOT FILLED/);
     for (const b of BUILDS) assert.equal(existsSync(join(d, 'into', b)), false, `${b} was not copied`);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test('a bad second build leaves the first where it was: nothing is swapped in, and no temporary folder is left', { skip: needBuilds }, () => {
+  const d = scratch();
+  try {
+    cpSync(join(MANAGED, 'dice-proof'), join(d, 'dice'), { recursive: true });
+    const f = join(d, 'dice/keys/finish.verifier');
+    const vk = readFileSync(f); vk[0] ^= 1; writeFileSync(f, vk);
+    mkdirSync(join(d, 'into/sealed-cage'), { recursive: true }); writeFileSync(join(d, 'into/sealed-cage/old.txt'), 'old');
+    const r = spawnSync(process.execPath, [SCRIPT, '--dice', join(d, 'dice'), '--into', join(d, 'into')], { encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /finish: verifier key sha256/);
+    assert.equal(readFileSync(join(d, 'into/sealed-cage/old.txt'), 'utf8'), 'old', 'the old cage folder is untouched');
+    assert.deepEqual(readdirSync(join(d, 'into')), ['sealed-cage']);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

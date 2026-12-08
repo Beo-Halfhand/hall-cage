@@ -136,13 +136,13 @@ for (const [name, from, to] of M) {
   // The tests use the mutant's JavaScript, with the real ZKIR, so a changed rule is seen by the same checks a cheat is.
   mkdirSync(`${work}/test`, { recursive: true });
   const test = TEST
-    .replace("await import('../contracts/managed/dice-proof/contract/index.js')", `await import(${JSON.stringify(pathToFileURL(`${work}/build/contract/index.js`).href)})`)
-    .replace("const dir = `${root}contracts/managed/dice-proof/`;", `const dir = ${JSON.stringify(`${work}/build/`)};`)
-    .replace("import * as J from '../scripts/dice-fair.mjs';", `import * as J from ${JSON.stringify(pathToFileURL(`${root}scripts/dice-fair.mjs`).href)};`)
-    .replace("new URL('./dice-vectors.json', import.meta.url)", `new URL(${JSON.stringify(pathToFileURL(`${root}test/dice-vectors.json`).href)})`)
-    .replace("const SOURCE = readFileSync(`${root}contracts/dice-proof.compact`, 'utf8');", `const SOURCE = readFileSync(${JSON.stringify(`${work}/src/dice-proof.compact`)}, 'utf8');`)
+    .replace("await import('../contracts/managed/dice-proof/contract/index.js')", () => `await import(${JSON.stringify(pathToFileURL(`${work}/build/contract/index.js`).href)})`)
+    .replace("const dir = `${root}contracts/managed/dice-proof/`;", () => `const dir = ${JSON.stringify(`${work}/build/`)};`)
+    .replace("import * as J from '../scripts/dice-fair.mjs';", () => `import * as J from ${JSON.stringify(pathToFileURL(`${root}scripts/dice-fair.mjs`).href)};`)
+    .replace("new URL('./dice-vectors.json', import.meta.url)", () => `new URL(${JSON.stringify(pathToFileURL(`${root}test/dice-vectors.json`).href)})`)
+    .replace("const SOURCE = readFileSync(`${root}contracts/dice-proof.compact`, 'utf8');", () => `const SOURCE = readFileSync(${JSON.stringify(`${work}/src/dice-proof.compact`)}, 'utf8');`)
     .replace("const EVIL = {", 'const EVIL = {}; const _unused = {') // the changed-circuit tests are the sweep's own subject
-    .replace("const root = fileURLToPath(new URL('../', import.meta.url));", `const root = ${JSON.stringify(root)};`);
+    .replace("const root = fileURLToPath(new URL('../', import.meta.url));", () => `const root = ${JSON.stringify(root)};`);
   writeFileSync(`${root}test/.mut-run.test.mjs`, test);
   const run = spawnSync('node', ['--test', `${root}test/.mut-run.test.mjs`], { encoding: 'utf8', timeout: 120000 });
   if (run.status === 0) { alive.push(name); console.log(`ALIVE  ${name}`); } else killed.push(name);

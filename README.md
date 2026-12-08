@@ -67,7 +67,7 @@ The tests run the real compiled circuits in the Compact simulator, with no netwo
 
 A deposit bank ("cage") for Sealed Hand tables on Midnight **preprod**, test NIGHT only.
 
-Players deposit tNIGHT once, sit at a table with a declared exposure (`atRisk`), and a judge key settles each round by moving balances inside the contract. NIGHT only moves on `deposit`, `withdraw` and `rescue`; a settle moves no NIGHT. No circuit lets the judge or the deployer take anyone's balance: a settle can only debit a seated player, up to `roundCap` per round and up to that player's remaining `atRisk` in total, and every debit must be matched by credits to other seated players plus a capped rake.
+Players deposit tNIGHT once, sit at a table with a declared exposure (`atRisk`), and a judge key settles each round by moving balances inside the contract. NIGHT only moves on `deposit`, `withdraw` and `rescue`; a settle moves no NIGHT. No circuit lets the judge or the deployer take anyone's balance: a settle can only debit a seated player, up to `roundCap` per debit line (one Entry can name a player on more than one line; see the addendum to `docs/DICE-PROOF-V2.md`) and up to that player's remaining `atRisk` in total, and every debit must be matched by credits to other seated players plus a capped rake.
 
 **Status:** v0 prototype. Compact 0.31.1 (`.compact-version`), 11 circuits (v4b: the 14 of v4 didn't fit one preprod transaction; `scripts/measure-deploy.mjs` shows why). Not audited. Not for real funds. The preprod spike is logged in BUILD-LOG.md.
 

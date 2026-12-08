@@ -5,9 +5,9 @@
 //   npm run fill:cage-l8         checks those builds against the deployed contracts, then copies them in
 //
 // The check: compiler 0.31.1, the same circuits as the deployed contract, and every circuit's verifier key the same SHA-256 as the one on
-// chain, pinned in packages/cage-l8/deployed-keys.json (read from the Preprod indexer on 2026-12-08). One wrong key and nothing is
-// copied: it prints each mismatch and exits 1, and packages/cage-l8 stays as it was. A build that passes is copied to a temporary
-// folder, hashed again there, and only then swapped in.
+// chain, pinned in packages/cage-l8/deployed-keys.json (its _about says where each set came from; --chain checks the pin against the
+// indexer). One wrong key and nothing is copied: it prints each mismatch and exits 1, and packages/cage-l8 stays as it was. Both
+// builds are copied to temporary folders and hashed again there first; only when both pass are they swapped in.
 //
 //   node scripts/cage-l8.mjs [--cage DIR] [--dice DIR] [--into DIR]   fill (defaults: contracts/managed/…, packages/cage-l8)
 //   node scripts/cage-l8.mjs --check [--into DIR]                     check what is already in packages/cage-l8, copy nothing
@@ -49,16 +49,33 @@ export function checkBuild(dir, pin) {
   return bad;
 }
 
-/** Copy src to into/name through a temporary folder, checked again after the copy. The old folder goes only once the new one is in. */
-export function swapIn(src, into, name, pin) {
-  const dest = join(into, name), tmp = join(into, `.${name}.tmp-${process.pid}`), old = join(into, `.${name}.old-${process.pid}`);
+/** Stage: copy src into a temporary folder beside the destination and check the copy. Returns { tmp, bad }; a failed copy leaves nothing. */
+export function stage(src, into, name, pin) {
+  const tmp = join(into, `.${name}.tmp-${process.pid}`);
   rmSync(tmp, { recursive: true, force: true });
-  cpSync(src, tmp, { recursive: true });
+  try { cpSync(src, tmp, { recursive: true }); }
+  catch (e) { rmSync(tmp, { recursive: true, force: true }); return { tmp: null, bad: [`copy failed: ${e.message}`] }; }
   const bad = checkBuild(tmp, pin);
-  if (bad.length) { rmSync(tmp, { recursive: true, force: true }); return bad.map((b) => `after the copy: ${b}`); }
-  if (existsSync(dest)) renameSync(dest, old);
-  renameSync(tmp, dest);
-  rmSync(old, { recursive: true, force: true });
+  if (bad.length) { rmSync(tmp, { recursive: true, force: true }); return { tmp: null, bad: bad.map((x) => `after the copy: ${x}`) }; }
+  return { tmp, bad: [] };
+}
+
+/** Swap staged folders in. The old folder is renamed aside first and put back if the new one can't go in. */
+export function commit(into, staged) {
+  for (const [name, tmp] of staged) {
+    const dest = join(into, name), old = join(into, `.${name}.old-${process.pid}`);
+    const had = existsSync(dest);
+    if (had) renameSync(dest, old);
+    try { renameSync(tmp, dest); } catch (e) { if (had) renameSync(old, dest); throw e; }
+    rmSync(old, { recursive: true, force: true });
+  }
+}
+
+/** One build, staged then swapped in. Kept for the tests. */
+export function swapIn(src, into, name, pin) {
+  const { tmp, bad } = stage(src, into, name, pin);
+  if (bad.length) return bad;
+  commit(into, [[name, tmp]]);
   return [];
 }
 
@@ -118,11 +135,18 @@ async function main(argv) {
   }
   if (failed) { console.error(`CAGE-L8: ${checkOnly ? 'MISMATCH' : 'NOT FILLED'}. ${checkOnly ? '' : 'packages/cage-l8 was not changed. '}These builds are not the deployed contracts; the chain would refuse their proofs.`); process.exit(1); }
   if (checkOnly) { console.log('CAGE-L8: OK (checked, nothing copied)'); return; }
+  // Both builds are staged and checked before either is swapped in, so a failure leaves packages/cage-l8 as it was.
+  const staged = [];
   for (const name of BUILDS) {
-    const bad = swapIn(src[name], into, name, PIN[name]);
-    if (bad.length) { console.error(`CAGE-L8: NOT FILLED (${name}):`); for (const b of bad) console.error(`  ${b}`); process.exit(1); }
-    console.log(`filled ${join(into, name)}`);
+    const { tmp, bad } = stage(src[name], into, name, PIN[name]);
+    if (bad.length) {
+      for (const [, t] of staged) rmSync(t, { recursive: true, force: true });
+      console.error(`CAGE-L8: NOT FILLED (${name}). packages/cage-l8 was not changed:`); for (const b of bad) console.error(`  ${b}`); process.exit(1);
+    }
+    staged.push([name, tmp]);
   }
+  commit(into, staged);
+  for (const name of BUILDS) console.log(`filled ${join(into, name)}`);
   console.log('CAGE-L8: OK');
 }
 

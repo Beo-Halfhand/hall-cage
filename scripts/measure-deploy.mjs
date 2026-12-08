@@ -91,7 +91,7 @@ export async function buildDeploy(dir) {
   return unprovenTx;
 }
 
-if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const { height, params } = await chainParams();
   const limit = await nodeLimit();
   const s = params.toString(); const i = s.indexOf('block_limits');
