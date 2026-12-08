@@ -55,7 +55,7 @@ npm test               # contract rules, attacks, the zkir checker, dice proof, 
 npm run fill:cage-l8   # only to talk to the live contracts: copies the builds into packages/cage-l8 if every verifier key is the deployed one
 ```
 
-Checked from a fresh clone on 2026-12-08, in a folder with a space in its name (Node 26, Compact 0.31.1, pnpm 10.32.1): **`npm test` runs 388 tests, 387 pass and 1 is a todo**, in about a minute and a half. The todo is the next cage's rule for one line per player in a settle (`test/v2-risk4.test.mjs`), which the deployed cage doesn't have. The fresh compile's verifier keys are byte for byte the ones in the deployed builds, so what you compile is what runs on chain.
+Checked from a fresh clone on 2026-12-08, in a folder with a space in its name (Node 26, Compact 0.31.1, pnpm 10.32.1): **`npm test` runs 389 tests, 388 pass and 1 is a todo**, in about a minute and a half. The todo is the next cage's rule for one line per player in a settle (`test/v2-risk4.test.mjs`), which the deployed cage doesn't have. The fresh compile's verifier keys are byte for byte the ones in the deployed builds, so what you compile is what runs on chain.
 
 The tests run the real compiled circuits in the Compact simulator, with no network: `cage.test.mjs` and `attacks.test.mjs` for the cage's rules, `zkir.test.mjs` for the circuits through the zkir checker, `dice-proof.test.mjs` for whole proof rounds (including a cheating build that must be refused), and `wire.test.mjs` for the judge's loop against the real circuits. `npm run test:l8` is the one Ledger 8 era test (the locked deploy); it needs Midnight.js 4 and is kept for the record.
 
