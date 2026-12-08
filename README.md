@@ -46,19 +46,20 @@ The money side of the Hall, and the dice proof. Two Compact contracts, deployed 
 
 ### How to run (from a fresh clone)
 
-Needs Node (tested with 26), pnpm (`corepack enable`), and the Compact compiler 0.31.1 (`compact update 0.31.1`).
+Needs Node (tested with 26), pnpm 10 (`package.json` pins 10.32.1, the version that wrote the lockfile; a newer pnpm switches to it), and the Compact compiler 0.31.1 (`compact update 0.31.1`).
 
 ```sh
 pnpm install --frozen-lockfile
 npm run compile:all    # cage v4b (11 circuits), dice-proof (8 circuits), cage #3 (--skip-zk)
 npm test               # contract rules, attacks, the zkir checker, dice proof, judge, settle wire format
+npm run fill:cage-l8   # only to talk to the live contracts: copies the builds into packages/cage-l8 if every verifier key is the deployed one
 ```
 
-Checked from a fresh clone on 2026-11-12 (Node 26, Compact 0.31.1): the cage compiles in about 18 s and dice-proof in about 13 s, and **`npm test` passes 381 of 381 in about a minute**. The fresh compile's verifier keys are byte for byte the ones in the deployed builds, so what you compile is what runs on chain.
+Checked from a fresh clone on 2026-12-08, in a folder with a space in its name (Node 26, Compact 0.31.1, pnpm 10.32.1): **`npm test` runs 388 tests, 387 pass and 1 is a todo**, in about a minute and a half. The todo is the next cage's rule for one line per player in a settle (`test/v2-risk4.test.mjs`), which the deployed cage doesn't have. The fresh compile's verifier keys are byte for byte the ones in the deployed builds, so what you compile is what runs on chain.
 
 The tests run the real compiled circuits in the Compact simulator, with no network: `cage.test.mjs` and `attacks.test.mjs` for the cage's rules, `zkir.test.mjs` for the circuits through the zkir checker, `dice-proof.test.mjs` for whole proof rounds (including a cheating build that must be refused), and `wire.test.mjs` for the judge's loop against the real circuits. `npm run test:l8` is the one Ledger 8 era test (the locked deploy); it needs Midnight.js 4 and is kept for the record.
 
-`contracts/package.json` pins compact-runtime 0.16.0 for everything `compact compile` writes, because the 0.31.1 builds check for that version, while the scripts at the root use 0.21.0 with Midnight.js 5. Talking to the live contracts also needs the deployed builds copied to `packages/cage-l8/sealed-cage` and `packages/cage-l8/dice-proof`, plus a funded Preprod wallet and a proof server: see "The judge service" below.
+`contracts/package.json` pins compact-runtime 0.16.0 for everything `compact compile` writes, because the 0.31.1 builds check for that version, while the scripts at the root use 0.21.0 with Midnight.js 5. Talking to the live contracts also needs the deployed builds in `packages/cage-l8/sealed-cage` and `packages/cage-l8/dice-proof`. `npm run fill:cage-l8` copies them there from `contracts/managed`, and only if every circuit's verifier key has the SHA-256 of the deployed contract's (`packages/cage-l8/deployed-keys.json`); otherwise it names the key, exits 1 and copies nothing. Add `-- --chain` to read the keys from the indexer as well. It also needs a funded Preprod wallet and a proof server: see "The judge service" below.
 
 ---
 

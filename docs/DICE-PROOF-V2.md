@@ -211,6 +211,11 @@ lines pairwise and refuses a repeat. With six lines that is 15 comparisons of 32
 reads. Since each Entry is one round at one table, and a player sits at one table at a time, `roundCap` then bounds what any
 player can lose in a round.
 
+Today the README calls `roundCap` "a sanity limit on one debit" and `atRisk` "the real per-player bound", so nothing
+promised more than this. Still, a limit that two lines can step around isn't much of a limit, and the check costs little.
+The decision for the owner is whether `roundCap` means per round per player (then add the rule) or per debit (then say so
+in the contract's comments and drop the todo test).
+
 The other way to get there is a cap per player per round across lines, which needs a ledger field that records each
 player's loss in the current round. That is more state and more writes on every settle, for the same result. Distinct ids
 is the recommendation.
