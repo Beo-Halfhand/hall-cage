@@ -1,0 +1,36 @@
+{
+ "_about": "SHA-256 of each circuit verifier key of the deployed, locked Preprod contracts. scripts/cage-l8.mjs holds a build to these before it fills packages/cage-l8. The cage keys are those of the build it was deployed from on 2026-11-06 (the judge has proved with it since); the dice-proof keys were read from the indexer on 2026-11-09 and matched. Re-check against the chain any time: npm run fill:cage-l8 -- --chain --check",
+ "sealed-cage": {
+  "address": "3ac0427139f8008df29a7aec1476e7efaca05c69f8dd1a3968edd6cdbe5cd6e4",
+  "network": "preprod",
+  "compiler": "0.31.1",
+  "verifierKeys": {
+   "acceptJudge": "c126cfce2eaff1dcb34f20bfb6b79bddc6d69e5f9d4abcb91a087b5afb4e2f6f",
+   "cancelJudge": "c55f10db5277a6edfea184f6a198f15392d2f6efcb289a97c8e1c882cd4c891d",
+   "deposit": "ed69815efc129fa5d91ec71ea9350bac8fd50860b3162359fee9e220a4d5c9ab",
+   "proposeJudge": "d2c8a0f4ca555c398b65ad9e2d67e925b253147bf5f0e3d203c46cb1dafbd540",
+   "release": "77eae63f2da7a08875d015ff7029982283c2606ce6a201f4df1656c25a3fca10",
+   "rescue": "f3046fde719a3e78725ee66bc6d37d4ac1b657e1c80938f4017e43ec06d4d8b3",
+   "seatByJudge": "4869a5a332e275b7fb7c9e5e961e5a50d9ac81b2dc5dc3b75a1ef78665e47f98",
+   "settleBatch": "074d13090c1265fded7b4ec36a166094e58c819cf1d31796412ddabaea3a8d87",
+   "sit": "9963677312a76d91c3a699231e579cbce26c38355a65c8fbc97e65dd8de3513d",
+   "stand": "b25c132551da413faf3f275aa8555b06b918c71fb5409941338b7aa4d59f09e0",
+   "withdraw": "a9b8af467ac28936c5c22a4dd9a7258026bcbf10eb25ea40dff6385431fe282b"
+  }
+ },
+ "dice-proof": {
+  "address": "c2459aac56301d3714f5bbc313534046b39c79e666d38e7fbe57445bfe5321c9",
+  "network": "preprod",
+  "compiler": "0.31.1",
+  "verifierKeys": {
+   "callLiar": "b6b55759358d19ba86da2396588f90e45f20fdcf5f6b04450880c63ff2634d9a",
+   "commitCup": "668a2293041511efc4a6c424e5e5c40fc94126a285a1bda2dc9a27da0d477ee5",
+   "finish": "2903c8b52358426994b251607d48a9a88ffbc3c94f6da922f76414bb7397a70b",
+   "openHouse": "d8d6f7efb5c60180bdd6776cbb250660e442d99cf116ef85bab469f9bab3a1b8",
+   "openRound": "dd5d79ec9105585d029e2dda5a4377c4ca8bd1789da850bf34cdacba77079dc8",
+   "proveCount": "0f496ce22ff37143c63fe3722488fa1222b3a9b69992a2b656ef98e55645cd50",
+   "showCup": "05be3735a26b55b3328651afc787e12b0078209f03d21da971c4623c64445784",
+   "voidRound": "0623de3cf8329559e7d1ade86e42bf62d99b4d53aa27d66de2620220b63471a3"
+  }
+ }
+}

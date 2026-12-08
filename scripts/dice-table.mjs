@@ -1,9 +1,10 @@
 // Turns logs/dice-rounds.jsonl into the tables for a report: every transaction, and the proof size and time per call.
 //   node scripts/dice-table.mjs [receipts file]
 import { readFileSync, statSync } from 'node:fs';
-const file = process.argv[2] ?? new URL('../logs/dice-rounds.jsonl', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const file = process.argv[2] ?? fileURLToPath(new URL('../logs/dice-rounds.jsonl', import.meta.url));
 const rows = readFileSync(file, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
-const zk = new URL('../contracts/managed/dice-proof', import.meta.url).pathname;
+const zk = fileURLToPath(new URL('../contracts/managed/dice-proof', import.meta.url));
 const landed = rows.filter((r) => r.hash);
 console.log('| Step | Call | Wallet | Tx hash | Block | Status | Prove | Proof | Tx | Sent to landed |\n|---|---|---|---|---:|---|---:|---:|---:|---:|');
 for (const r of landed) console.log(`| ${r.label} | \`${r.circuit}\` | ${r.wallet} | \`${r.hash}\` | ${r.block} | ${r.status} | ${r.proveMs != null ? `${(r.proveMs / 1000).toFixed(1)} s` : ''} | ${r.proofBytes ?? ''} | ${r.txBytes ?? ''} | ${r.landMs != null ? `${(r.landMs / 1000).toFixed(1)} s` : ''} |`);

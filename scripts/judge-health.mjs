@@ -5,7 +5,8 @@
 //
 // --expect: the sites that must be ok. By default every site the judge's last start line names. A site in "waiting" (its Worker has no
 // judge routes yet: live before L2) counts as not ok only when it is expected.
-import { closeSync, openSync, readSync, statSync } from 'node:fs';
+import { closeSync, openSync, readSync, realpathSync, statSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : dflt; };
 const LOG = arg('log', 'logs/judge.launchd.log');
@@ -44,7 +45,7 @@ export function health(lines, { now = Date.now(), maxSecs = MAX, expect = null }
   return { code: bad ? 1 : 0, lines: out };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const r = health(tail(LOG), { expect: arg('expect', null)?.split(',').map((x) => x.trim()).filter(Boolean) ?? null });
   for (const l of r.lines) console.log(l);
   process.exit(r.code);

@@ -9,7 +9,8 @@ import { createConstructorContext, createCircuitContext, sampleContractAddress, 
 import * as zkir from '@midnight-ntwrk/zkir-v2';
 import { batchWidth } from './batch-width.mjs';
 import { ENTRIES_PER_BATCH } from '../scripts/judge-plan.mjs';
-const dir = new URL(`${process.env.MANAGED ?? '../contracts/managed/sealed-cage'}/`, import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const dir = fileURLToPath(new URL(`${process.env.MANAGED ?? '../contracts/managed/sealed-cage'}/`, import.meta.url));
 const { Contract, pureCircuits } = await import(`${dir}contract/index.js`);
 const WIDTH = batchWidth(`${dir}contract/index.js`);
 // v4b: a move is seatByJudge with a from-table, a revoke is a deposit of 0 with the empty permit, and a single settle is a batch of one.

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { ContractState as RuntimeState, createCircuitContext } from 'cage-l8/runtime';
+import { fileURLToPath } from 'node:url';
 const { ContractMaintenanceAuthority, sampleCoinPublicKey, sampleEncryptionPublicKey, sampleSigningKey, signatureVerifyingKey } = await import('@midnight-ntwrk/midnight-js-protocol/ledger');
 const { setNetworkId } = await import('@midnight-ntwrk/midnight-js-network-id');
 const { CompiledContract } = await import('@midnight-ntwrk/midnight-js-protocol/compact-js');
@@ -11,7 +12,7 @@ const { NodeZkConfigProvider } = await import('@midnight-ntwrk/midnight-js-node-
 const { buildLockedDeploy, deployLocked, isLocked, lockedState } = await import('../scripts/deploy-locked.mjs');
 const { Contract, ledger, pureCircuits } = await import('../contracts/managed/sealed-cage/contract/index.js');
 
-const ZK = new URL('../contracts/managed/sealed-cage', import.meta.url).pathname;
+const ZK = fileURLToPath(new URL('../contracts/managed/sealed-cage', import.meta.url));
 const needKeys = existsSync(`${ZK}/keys/settleBatch.verifier`) ? false : 'needs the keys from npm run compile';
 const CIRCUITS = 11;
 const b32 = () => new Uint8Array(randomBytes(32));

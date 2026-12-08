@@ -4,8 +4,9 @@
 // Works on a copy of the tree's test and contract, under contracts/managed/dice-proof-mut, so the real build is never touched.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const root = new URL('../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../', import.meta.url));
 const SRC = readFileSync(`${root}contracts/dice-proof.compact`, 'utf8');
 const TEST = readFileSync(`${root}test/dice-proof.test.mjs`, 'utf8');
 const M = [
@@ -115,6 +116,13 @@ const M = [
   ['constructor: answer huge', 'disclose(playerAnswer) >= 120 && disclose(playerAnswer) <= 3600', 'disclose(playerAnswer) >= 120'],
 ];
 const work = `${root}contracts/managed/dice-proof-mut`;
+// Each rewrite of the test below must find its line, or the mutant would quietly be tested against the real build.
+for (const needle of ["await import('../contracts/managed/dice-proof/contract/index.js')", "const dir = `${root}contracts/managed/dice-proof/`;",
+  "import * as J from '../scripts/dice-fair.mjs';", "new URL('./dice-vectors.json', import.meta.url)",
+  "const SOURCE = readFileSync(`${root}contracts/dice-proof.compact`, 'utf8');", 'const EVIL = {',
+  "const root = fileURLToPath(new URL('../', import.meta.url));"]) {
+  if (!TEST.includes(needle)) { console.error(`dice-mutants: test/dice-proof.test.mjs no longer has: ${needle}\nFix the rewrite list here first. Nothing was run.`); process.exit(1); }
+}
 const killed = [], alive = [], broke = [];
 const only = process.argv[2];
 for (const [name, from, to] of M) {
@@ -128,13 +136,13 @@ for (const [name, from, to] of M) {
   // The tests use the mutant's JavaScript, with the real ZKIR, so a changed rule is seen by the same checks a cheat is.
   mkdirSync(`${work}/test`, { recursive: true });
   const test = TEST
-    .replace("await import('../contracts/managed/dice-proof/contract/index.js')", `await import('${work}/build/contract/index.js')`)
-    .replace("const dir = `${root}contracts/managed/dice-proof/`;", `const dir = \`${work}/build/\`;`)
-    .replace("import * as J from '../scripts/dice-fair.mjs';", `import * as J from '${root}scripts/dice-fair.mjs';`)
-    .replace("new URL('./dice-vectors.json', import.meta.url)", `new URL('file://${root}test/dice-vectors.json')`)
-    .replace("const SOURCE = readFileSync(`${root}contracts/dice-proof.compact`, 'utf8');", 'const SOURCE = readFileSync(`' + work + '/src/dice-proof.compact`, \'utf8\');')
+    .replace("await import('../contracts/managed/dice-proof/contract/index.js')", `await import(${JSON.stringify(pathToFileURL(`${work}/build/contract/index.js`).href)})`)
+    .replace("const dir = `${root}contracts/managed/dice-proof/`;", `const dir = ${JSON.stringify(`${work}/build/`)};`)
+    .replace("import * as J from '../scripts/dice-fair.mjs';", `import * as J from ${JSON.stringify(pathToFileURL(`${root}scripts/dice-fair.mjs`).href)};`)
+    .replace("new URL('./dice-vectors.json', import.meta.url)", `new URL(${JSON.stringify(pathToFileURL(`${root}test/dice-vectors.json`).href)})`)
+    .replace("const SOURCE = readFileSync(`${root}contracts/dice-proof.compact`, 'utf8');", `const SOURCE = readFileSync(${JSON.stringify(`${work}/src/dice-proof.compact`)}, 'utf8');`)
     .replace("const EVIL = {", 'const EVIL = {}; const _unused = {') // the changed-circuit tests are the sweep's own subject
-    .replace("const root = new URL('../', import.meta.url).pathname;", `const root = '${root}';`);
+    .replace("const root = fileURLToPath(new URL('../', import.meta.url));", `const root = ${JSON.stringify(root)};`);
   writeFileSync(`${root}test/.mut-run.test.mjs`, test);
   const run = spawnSync('node', ['--test', `${root}test/.mut-run.test.mjs`], { encoding: 'utf8', timeout: 120000 });
   if (run.status === 0) { alive.push(name); console.log(`ALIVE  ${name}`); } else killed.push(name);

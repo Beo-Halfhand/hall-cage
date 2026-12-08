@@ -16,6 +16,7 @@ import { join } from 'node:path';
 import pino from 'pino';
 import { runtimePin } from './pin-runtime.mjs';
 import { loadEndpoints } from './endpoints.mjs';
+import { fileURLToPath } from 'node:url';
 void runtimePin;
 const [BASE, WORKTREE, SHOTS] = process.argv.slice(2);
 if (!SHOTS) throw new Error('usage: e2e-dice.mjs <workerUrl> <dice worktree> <shots dir>');
@@ -137,7 +138,7 @@ async function main() {
   const w = await openWallet();
   log('wallet open');
   const address = w.ks.getBech32Address().asString();
-  const zk = new NodeZkConfigProvider(new URL('../contracts/managed/sealed-cage', import.meta.url).pathname);
+  const zk = new NodeZkConfigProvider(fileURLToPath(new URL('../contracts/managed/sealed-cage', import.meta.url)));
   const prover = httpClientProvingProvider('http://127.0.0.1:6300', zk);
   const browser = await chromium.launch({ channel: 'chrome', headless: true, args: (process.env.E2E_CHROME_ARGS ?? '').split(' ').filter(Boolean) });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, serviceWorkers: 'block' });

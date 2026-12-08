@@ -15,6 +15,7 @@ import { randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { call, compiledFrom, contractModule, cupKey, DEPLOY_FILE, hex, log, nowSec, openWallet, providersFor, rawState, readLedger, receipt, secretFile, sleep, STATE_DIR, stop, unhex, ZK, CompiledContract } from './dice-chain.mjs';
 import * as J from './dice-fair.mjs';
+import { fileURLToPath } from 'node:url';
 
 const { pureCircuits: P, Phase, Verdict, Why, SeatKind } = contractModule;
 const [mode = 'balance', ...args] = process.argv.slice(2);
@@ -258,7 +259,7 @@ async function attacks(W, address, first) {
   await op.liar(1, 2, 1, face);
 
   // 1. A client with its refusals taken out, at the real proof server.
-  const dir = new URL('../contracts/managed/dice-proof-cheat-chain', import.meta.url).pathname;
+  const dir = fileURLToPath(new URL('../contracts/managed/dice-proof-cheat-chain', import.meta.url));
   mkdirSync(dir, { recursive: true });
   writeFileSync(`${dir}/index.js`, readFileSync(`${ZK}/contract/index.js`, 'utf8').replaceAll('__compactRuntime.assert(', '((..._a) => {})('));
   const cheat = await import(`${dir}/index.js`);
@@ -284,7 +285,7 @@ async function attacks(W, address, first) {
   await attempt('the house claims one more than the cup holds, at the real proof server', 'proveCount', privateFor(bot), [bot.cup, BigInt(realCount + 1)], { compiledContract: cheatCompiled });
 
   // 2. A house with its own circuit and its own valid keys, at the real node. The proof is good, for the wrong circuit.
-  const evilDir = new URL('../contracts/managed/dice-proof-evil-keys', import.meta.url).pathname;
+  const evilDir = fileURLToPath(new URL('../contracts/managed/dice-proof-evil-keys', import.meta.url));
   rmSync(evilDir, { recursive: true, force: true });
   mkdirSync(evilDir, { recursive: true });
   const source = readFileSync(new URL('../contracts/dice-proof.compact', import.meta.url), 'utf8');

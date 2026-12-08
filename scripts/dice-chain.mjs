@@ -23,6 +23,7 @@ import { inspect } from 'node:util';
 import { resolve as resolvePath } from 'node:path';
 import { openWallet as openL9Wallet, endpointsEnv, balancesLine, dustOf, PROOF_SERVER } from './l9-wallet.mjs';
 import { providersFor as cageProviders, publicData, probeLanded, closeChain } from './l9-cage.mjs';
+import { fileURLToPath } from 'node:url';
 
 const { ContractState } = await import('@midnight-ntwrk/compact-runtime'); // 0.21.0, ledger 9
 const rt8 = await import('cage-l8/runtime'); // 0.16.0, the copy the dice-proof build imports
@@ -32,7 +33,7 @@ const { submitCallTx } = await import('@midnight-ntwrk/midnight-js-contracts');
 const { NodeZkConfigProvider } = await import('@midnight-ntwrk/midnight-js-node-zk-config-provider');
 const { httpClientProofProvider } = await import('@midnight-ntwrk/midnight-js-http-client-proof-provider');
 
-const HERE = (p) => new URL(p, import.meta.url).pathname;
+const HERE = (p) => fileURLToPath(new URL(p, import.meta.url));
 export const ZK = HERE('../packages/cage-l8/dice-proof');
 export const WALLET_DIR = HERE('../.wallets');
 // read once, from where you ran it: openWallet changes folder later (12-18)

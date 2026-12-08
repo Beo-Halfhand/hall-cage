@@ -5,11 +5,11 @@ import './mask-stdio.mjs';
 import { WebSocket } from 'ws';
 globalThis.WebSocket = WebSocket;
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { loadEndpoints } from './endpoints.mjs';
 const { setNetworkId } = await import('@midnight-ntwrk/midnight-js-network-id');
 const { indexerPublicDataProvider } = await import('@midnight-ntwrk/midnight-js-indexer-public-data-provider');
-const build = resolve(process.env.CAGE_BUILD ?? new URL('../contracts/managed/sealed-cage', import.meta.url).pathname);
+const build = resolve(process.env.CAGE_BUILD ?? fileURLToPath(new URL('../contracts/managed/sealed-cage', import.meta.url)));
 const { ledger } = await import(pathToFileURL(`${build}/contract/index.js`).href);
 
 const address = process.argv[2];

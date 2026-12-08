@@ -11,8 +11,9 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'nod
 import { createCircuitContext, createConstructorContext, proofDataIntoSerializedPreimage, QueryContext, CostModel, sampleContractAddress } from 'cage-l8/runtime';
 import * as zkir from '@midnight-ntwrk/zkir-v2';
 import * as J from '../scripts/dice-fair.mjs';
+import { fileURLToPath } from 'node:url';
 
-const root = new URL('../', import.meta.url).pathname;
+const root = fileURLToPath(new URL('../', import.meta.url));
 const dir = `${root}contracts/managed/dice-proof/`;
 const { Contract, ledger, pureCircuits: P, Phase, Verdict, Why, SeatKind } = await import('../contracts/managed/dice-proof/contract/index.js');
 

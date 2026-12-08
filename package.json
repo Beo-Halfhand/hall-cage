@@ -5,6 +5,7 @@
   "type": "module",
   "description": "A deposit bank (cage) for Sealed Hand tables on Midnight preprod: players deposit tNIGHT once, sit with a declared exposure, the judge settles rounds by moving balances. Ledger 9 port (branch ledger9, 11-09): Midnight.js 5, wallet SDK 2, proof server 9; cage4 kept on its 0.31.1 build (packages/cage-l8).",
   "license": "Apache-2.0",
+  "packageManager": "pnpm@10.32.1",
   "scripts": {
     "compile": "compact compile contracts/sealed-cage.compact contracts/managed/sealed-cage",
     "test": "node --test test/*.test.mjs",
@@ -12,7 +13,8 @@
     "compile:all": "npm run compile && npm run compile:dice && npm run compile:cage3",
     "cage": "node scripts/cage.mjs",
     "compile:dice": "compact compile contracts/dice-proof.compact contracts/managed/dice-proof",
-    "compile:cage3": "compact compile --skip-zk contracts/legacy/cage3.compact contracts/managed/cage3"
+    "compile:cage3": "compact compile --skip-zk contracts/legacy/cage3.compact contracts/managed/cage3",
+    "fill:cage-l8": "node scripts/cage-l8.mjs"
   },
   "dependencies": {
     "@midnight-ntwrk/compact-runtime": "0.21.0",

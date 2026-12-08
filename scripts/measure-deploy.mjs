@@ -17,6 +17,8 @@
 // `node scripts/cage.mjs <wallet> deploy-size ...` prices the real thing: built, proven and balanced by that wallet, then released, not sent.
 import path from 'node:path';
 import { loadEndpoints } from './endpoints.mjs';
+import { realpathSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 const L = await import('@midnight-ntwrk/midnight-js-protocol/ledger');
 const EP = loadEndpoints();
 const q = async (query) => { const r = await (await fetch(EP.indexer, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ query }) })).json(); if (r.errors) throw new Error(r.errors[0].message); return r.data; };
@@ -89,7 +91,7 @@ export async function buildDeploy(dir) {
   return unprovenTx;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const { height, params } = await chainParams();
   const limit = await nodeLimit();
   const s = params.toString(); const i = s.indexOf('block_limits');

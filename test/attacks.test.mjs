@@ -6,10 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { batchWidth } from './batch-width.mjs';
 import { createConstructorContext, createCircuitContext, sampleContractAddress, QueryContext, CostModel } from 'cage-l8/runtime';
-const build = process.env.MANAGED ? resolve(process.env.MANAGED) : new URL('../contracts/managed/sealed-cage', import.meta.url).pathname;
+const build = process.env.MANAGED ? resolve(process.env.MANAGED) : fileURLToPath(new URL('../contracts/managed/sealed-cage', import.meta.url));
 const { Contract, ledger, pureCircuits } = await import(pathToFileURL(`${build}/contract/index.js`).href);
 const WIDTH = batchWidth(`${build}/contract/index.js`); // 8 on cage #3, which test/attacks-cage3.test.mjs runs this file against
 // v4b: a move is seatByJudge with a from-table, a revoke is a deposit of 0 with the empty permit, and a single settle is a batch of one.

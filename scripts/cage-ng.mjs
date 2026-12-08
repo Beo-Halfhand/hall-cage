@@ -12,11 +12,11 @@ import './mask-stdio.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const NOTARY = process.env.NOTARY_DIR;   // 12-07: required (a default built from the home folder named a private folder layout)
 if (!NOTARY) { console.error('set NOTARY_DIR to the notary clone this runs against. Nothing was sent.'); process.exit(2); }
-const HERE = path.resolve(new URL('..', import.meta.url).pathname);
+const HERE = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const ZK = path.join(HERE, 'build', 'zk-ext', 'sealed-cage');
 const DRY = process.env.DRY === '1';
 const [table, roundNo, ...lineArgs] = process.argv.slice(2);

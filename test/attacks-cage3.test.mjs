@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-const root = new URL('..', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const root = fileURLToPath(new URL('..', import.meta.url));
 const build = `${root}contracts/managed/cage3`;
 const names = [...readFileSync(`${root}test/attacks.test.mjs`, 'utf8').matchAll(/^test\('(.+)', \(\) => \{$/gm)].map((m) => m[1]);
 

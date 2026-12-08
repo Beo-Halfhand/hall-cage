@@ -11,6 +11,7 @@ import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import pino from 'pino';
 import { endpointsEnv, NETWORK } from './l9-wallet.mjs';
+import { fileURLToPath } from 'node:url';
 
 const { WebSocket } = await import('ws');
 const { ContractState } = await import('@midnight-ntwrk/compact-runtime'); // 0.21.0, the ledger 9 runtime
@@ -24,7 +25,7 @@ const { NodeZkConfigProvider } = await import('@midnight-ntwrk/midnight-js-node-
 const { MidnightWalletProvider, inMemoryPrivateStateProvider } = await import('@midnight-ntwrk/testkit-js');
 
 export const { Contract, ledger, pureCircuits } = cage;
-export const ZK = new URL('../packages/cage-l8/sealed-cage', import.meta.url).pathname;
+export const ZK = fileURLToPath(new URL('../packages/cage-l8/sealed-cage', import.meta.url));
 export const hex = (u8) => Buffer.from(u8).toString('hex');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

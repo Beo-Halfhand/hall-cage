@@ -190,3 +190,66 @@ Ten circuits, under the 11 that fit one locked deploy.
 2. **Signed bids with `supersede` now**, accepting the made-up-bot-bid hole until countersigned bid sequences, or wait and do
    countersigned sequences in one go.
 3. **`answerHouse` instead of the three-bot cap.**
+
+## Addendum (12-08): two cage findings from the 12-07 outside review
+
+An outside review of hall-cage on 12-07 found two things in the cage (`contracts/sealed-cage.compact`) that belong with this
+plan. The deployed cage is locked, so both land only in the next cage, beside the binding in section 1. Neither changes
+dice-proof itself.
+
+### RISK-4: one Entry can name a player on more than one line
+
+**What happens today.** `settleLine` checks `debit <= roundCap` for each line, and `settleOne` never checks that an Entry's
+lines name different players. A judge key can put two or more debit lines for the same seated player into one Entry, each at
+`roundCap`, and take a multiple of `roundCap` in one round. The player's `atRisk` and balance still bound the total, because
+each line lowers `risks`. A standing seat is safe, since its first line removes the seat and a second line is refused.
+`test/v2-risk4.test.mjs` shows it on the real compiled circuits: two debit lines for one player, one Entry, and the round
+takes 2 × `roundCap`.
+
+**The rule for the next cage.** An Entry names each player on one line at most. `settleOne` compares the ids of its active
+lines pairwise and refuses a repeat. With six lines that is 15 comparisons of 32 bytes, with no new ledger field and no extra
+reads. Since each Entry is one round at one table, and a player sits at one table at a time, `roundCap` then bounds what any
+player can lose in a round.
+
+The other way to get there is a cap per player per round across lines, which needs a ledger field that records each
+player's loss in the current round. That is more state and more writes on every settle, for the same result. Distinct ids
+is the recommendation.
+
+**The test that holds it.** The second test in `test/v2-risk4.test.mjs` is the new rule, run against today's contract. It
+fails today and is marked `todo`, so `npm test` stays green. When the next cage builds, drop the `todo` and flip the first
+test, which pins today's behaviour.
+
+### RISK-3: a judge-made seat can hold a lost-key player for as long as the judge keeps the table alive
+
+**What happens today.** `rescue` is refused while a permit is live, and a grant's `until` is at most `maxGrant` (30 days)
+ahead, so an unseated player whose key is lost gets their money out within 30 days. A seat that binds also blocks `rescue`,
+though. If the judge seats such a player with `seatByJudge` just before `until`, then settles every table within
+`escapeSecs` (a settle with no lines still counts as a heartbeat), the seat keeps binding. The player has no key to `stand`
+with, so the money stays held for as long as the judge keeps this up. The comment above `rescue` already says so. Today's
+judge stops seating 90 seconds before `until` (`SEAT_MARGIN_SECS`), but nothing on chain makes it let go.
+
+**The rule for the next cage.** A seat made by the judge stops binding `escapeSecs` after the permit it was made under runs
+out, unless the player has since signed `sit` themselves:
+
+- `Seat` gains two fields: `byJudge` (true when `seatByJudge` wrote it, false when `sit` did) and `grantUntil` (the permit's
+  `until` at that moment).
+- `bound()` answers false for a `byJudge` seat once the block time reaches `grantUntil + escapeSecs`, the same way it already
+  does for a stand that has run out. `settleLine` refuses a line for such a seat, as it does for an expired stand.
+- `rescue` and `withdraw` then pass on their own, with no new path to check.
+
+The longest a lost-key balance can be held is then `maxGrant + escapeSecs` after the player's last grant, whatever the
+judge does. A player who signs `sit` keeps today's rules, since they hold a key and can `stand`.
+
+The other way to get there is a fixed lifetime for every judge-made seat (say 24 hours). That cuts long sessions off at a
+set time even with a fresh permit behind them, and it doesn't use the bound the player already chose. Tying the seat to the
+permit's `until` is the recommendation.
+
+**What the judge must do with it.** Never deal a round to a judge-made seat that could still be running at
+`grantUntil + escapeSecs`, because the settle for that round would be refused. That is the same rule the judge already
+follows for a stand: it ends a hold `HOLD_MARGIN_SECS` before a deadline.
+
+**Cost.** Two more fields on `Seat` move the state layout, so every circuit that reads a seat gets new verifier keys. That
+is expected in a new cage. Measure `settleBatch`'s public inputs again, since each line reads one seat. It must still fit the
+15 ms dismissal floor at 4 entries (see `docs/CAGE-V4-PLAN.md`).
+
+Neither rule is compiled yet. Both go into the review of v2 whole (section 7).
