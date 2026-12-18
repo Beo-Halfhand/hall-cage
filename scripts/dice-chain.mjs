@@ -9,8 +9,8 @@
 // l9-cage.mjs's one-shot path: a lost socket is never resent, a refusal before the pool releases the DUST.
 //
 // Wallets: only `a` and `b`. Each keeps its OWN ledger 9 state, .wallets/<who>-dice.l9-state.json (600), so another script using the
-// same wallet (cage.mjs, the e2e drivers) never shares a state file with this one. The first run restores from DICE_RESTORE_FROM (default
-// ../sealed-cage-l9/.wallets/<who>.l9-state.json) if there is no state yet.
+// same wallet (cage.mjs, the e2e drivers) never shares a state file with this one. The first run restores from DICE_RESTORE_FROM (a saved
+// <who>.l9-state.json you name; no default) if there is no state yet.
 //
 // Not ported (ledger 8 only, they build alternative contracts or use the 4.1.1 provider APIs): compiledFrom, CompiledContract, ledgerV,
 // NodeZkConfigProvider, runtimePin. dice-rounds.mjs, dice-mutants.mjs and the e2e-dice-proof drivers still need them.
@@ -92,8 +92,8 @@ export async function openWallet(who) {
   process.chdir(HERE('..'));
   process.env.L9_STATE_TAG = '-dice';
   const own = `${WALLET_DIR}/${who}-dice.l9-state.json`;
-  const from = process.env.DICE_RESTORE_FROM ?? HERE(`../../sealed-cage-l9/.wallets/${who}.l9-state.json`);
-  if (!existsSync(own) && existsSync(from)) process.env.L9_RESTORE_FROM = from; else delete process.env.L9_RESTORE_FROM;
+  const from = process.env.DICE_RESTORE_FROM;   // 12-18: no default (it named a private checkout's wallet state)
+  if (!existsSync(own) && from && existsSync(from)) process.env.L9_RESTORE_FROM = from; else delete process.env.L9_RESTORE_FROM;
   const w = await openL9Wallet(who, log);
   const W = { who, wallet: w.wallet, l9: w, stateFile: w.stateFile, proofs: [], queue: Promise.resolve(), lastId: null, sentAt: null, txBytes: null };
   W.save = w.save;

@@ -96,8 +96,8 @@ Rehearsal cage `897dc8b1a8ef404c6c7b4acc86b5b257131ce62d752c7a315e89aad7ba0d3447
 ### 0. Set up
 ```bash
 pgrep -fl 'e2e-'
-cd ../sealed-cage-v4b
-ls -la .wallets          # a link to ../sealed-cage/.wallets; make it with: ln -s ../sealed-cage/.wallets .wallets
+cd <v4b worktree>
+ls -la .wallets          # a link to the main checkout's .wallets; make it with: ln -s <main checkout>/.wallets .wallets
 export CAGE_FILE=deployment.cage4b3-rehearsal.json     # the third run, with L1. The earlier runs' files stay as they are
 ```
 - **Should print:** nothing from `pgrep`. If it prints a driver, wait: it may be using `a` or `b`.

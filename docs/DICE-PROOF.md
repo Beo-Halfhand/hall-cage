@@ -71,7 +71,7 @@ What the chain does prove: every sealed cup is fixed before anyone can read one,
 
 A shut cup's count is public by design: each cup has its own owner, so no single prover holds all the dice, and the chain has to add up per-seat counts. A yes/no with no counts would mean one prover holding every seed, which is what this exists to avoid.
 
-Three rounds of independent adversarial review shaped this. The first is in the builder's own review notes (not public). It found the seat that could grind the bots' dice, the quiet bot, the delayed call and the window limits, and those are fixed here. The second attacked the fixes, and found a decoy-deployment trick, a call deadline anyone could set, a zero seal and window floors too low for real proving, which are fixed too. The third, `2026-11-05-1046-dice-proof-four-rules.md`, attacked those last fixes and found that they held, including against a real proof carried from one deployment to another, which the chain refused. What it did find is below. No review found a way to land a false count or false dice.
+Three rounds of independent adversarial review shaped this. The first is in the builder's own review notes (not public). It found the seat that could grind the bots' dice, the quiet bot, the delayed call and the window limits, and those are fixed here. The second attacked the fixes, and found a decoy-deployment trick, a call deadline anyone could set, a zero seal and window floors too low for real proving, which are fixed too. The third attacked those last fixes and found that they held, including against a real proof carried from one deployment to another, which the chain refused. What it did find is below. No review found a way to land a false count or false dice.
 
 ## Limits of this deployment
 
@@ -115,14 +115,14 @@ The Worker's flag is `DICE_PROOF`, off in `wrangler.staging.toml`. With it off, 
 
 ```bash
 # In sealed-hand, branch dice-proof
-cd wallet-app && DICE_PROOF_DIR=../sealed-cage-dice-proof npm run build && cd ..
-DICE_PROOF_DIR=../sealed-cage-dice-proof node scripts/preview-build.mjs
-tr -d '\n' < ../sealed-cage-dice-proof/.dice-state/house.token | npx wrangler secret put DICE_HOUSE_TOKEN --config wrangler.staging.toml
+cd wallet-app && DICE_PROOF_DIR=<dice-proof checkout> npm run build && cd ..
+DICE_PROOF_DIR=<dice-proof checkout> node scripts/preview-build.mjs
+tr -d '\n' < <dice-proof checkout>/.dice-state/house.token | npx wrangler secret put DICE_HOUSE_TOKEN --config wrangler.staging.toml
 npx wrangler deploy --config wrangler.staging.toml --var DICE_PROOF:on --var DICE_PROOF_ADDRESS:<address>
 
 # In sealed-cage, branch dice-proof
 DICE_HOUSE_URL=https://sealed-hand-staging.halfhand.workers.dev node scripts/dice-house.mjs
-node scripts/e2e-dice-proof.mjs https://sealed-hand-staging.halfhand.workers.dev ../sealed-hand-dice-proof <shots dir>
+node scripts/e2e-dice-proof.mjs https://sealed-hand-staging.halfhand.workers.dev <Hall checkout> <shots dir>
 
 # And off again
 npx wrangler deploy --config wrangler.staging.toml

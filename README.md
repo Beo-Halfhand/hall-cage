@@ -105,7 +105,7 @@ pnpm install --frozen-lockfile && npm run compile:all && npm test
 See "How to run" above for what passing looks like.
 
 ## Preprod spike (self-funded, own node and proof server)
-Endpoints come from the shell or an env file, as in sworn-escrow (`scripts/endpoints.mjs`); nothing is printed. Each wallet is a file set under `.wallets/` (seed, saved state, cage key; mode 600, gitignored).
+Endpoints come from the shell (`MIDNIGHT_NODE_WS`, `MIDNIGHT_INDEXER`, `MIDNIGHT_INDEXER_WS`) or from an env file you name with `ENDPOINTS_ENV` (there is no default file), as in sworn-escrow (`scripts/endpoints.mjs`); nothing is printed. `scripts/cage-ng.mjs` (settling through NIGHTGATE sponsorship) also needs `NOTARY_DIR`, the notary checkout it runs against. Each wallet is a file set under `.wallets/` (seed, saved state, cage key; mode 600, gitignored).
 ```bash
 node scripts/cage.mjs judge address            # creates the wallet files, prints the faucet address only
 node scripts/cage.mjs judge sync               # first sync, about an hour

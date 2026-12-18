@@ -45,6 +45,7 @@ export function loadEndpoints() {
   const indexerWS = pick("MIDNIGHT_INDEXER_WS", "NIGHTGATE_INDEXER_WS_URL");
   const missing = [["node", node], ["indexer", indexer], ["indexerWS", indexerWS]].filter(([, x]) => !x.value).map(([k]) => k);
   if (node.value && !/^wss?:/.test(node.value)) missing.push("node (must be ws:// or wss://)");
+  if (FILE && !existsSync(FILE)) missing.push("ENDPOINTS_ENV (names a file that is not there)");   // 12-18: a named file that is missing is not silently skipped
   const host = (x) => { try { return new URL(x.value).host; } catch { return "?"; } };
   return {
     node: node.value, nodeHttp: node.value && /^wss?:/.test(node.value) ? httpFor(node.value) : null,

@@ -4,7 +4,7 @@
 import { pathToFileURL } from 'node:url';
 const [BASE, ...which] = process.argv.slice(2);
 if (!BASE || !which.length) throw new Error('usage: check-receipt-page.mjs <workerUrl> <receipt number | /receipt/n> ...');
-const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_CORE ?? '../sealed-hand-hall-package/node_modules/playwright-core/index.mjs').href);
+const { chromium } = await import(process.env.PLAYWRIGHT_CORE ? pathToFileURL(process.env.PLAYWRIGHT_CORE).href : 'playwright-core');
 const browser = await chromium.launch({ channel: 'chrome', headless: true });
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 let bad = 0;

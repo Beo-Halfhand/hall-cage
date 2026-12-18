@@ -3,7 +3,7 @@
 //
 // Preprod forked to ledger 9 in place at block 3,348,434 (2026-11-09 04:04 PT). cage4 was deployed before it, so it stays a
 // ledger 8 contract, called through its own 0.31.1 build (packages/cage-l8): no recompile and no redeploy. A ledger 8 deploy
-// is refused after the fork, so `deploy` lives on in the old build only (sealed-cage-v4b-wire), for history.
+// is refused after the fork, so `deploy` lives on in the old build only (the v4b-wire build), for history.
 //
 // Wallets live in .wallets/<name>.seed (600) with .wallets/<name>.l9-state.json (wallet SDK 2) and a cage key .wallets/<name>.cage-key
 // (600). All gitignored and never printed. The SDK 1 snapshots (<name>.state.json) belong to the old build and aren't read here.

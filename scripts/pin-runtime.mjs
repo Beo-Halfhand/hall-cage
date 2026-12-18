@@ -6,7 +6,7 @@
  *   - 3.0.0 nested under midnight-js-protocol 4.1.1 (pinned to "3.0.0")
  * midnight-js-contracts wraps contract state in protocol's ChargedState (3.0.0), but the contract's StateValue comes
  * from compact-runtime's copy (3.1.2). So every circuit call fails with "expected instance of StateValue"
- * (seen 10:21 PT 11-01 on enter). A deploy doesn't hit it. halfhand-notary has a single 3.0.0, which is why escrow-ng works.
+ * (seen 10:21 PT 11-01 on enter). A deploy doesn't hit it. The notary's install has a single 3.0.0, which is why escrow-ng works.
  *
  * Fix without touching node_modules: a resolve hook sends every import of onchain-runtime-v3 to the copy that
  * midnight-js-protocol resolves (3.0.0). That is the notary's layout, and compact-runtime 0.16.0's own range allows it.

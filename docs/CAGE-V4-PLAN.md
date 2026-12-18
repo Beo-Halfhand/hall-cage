@@ -1,6 +1,6 @@
 # Cage v4: deploy and migration plan
 
-**Status: not deployed.** Every chain step needs the owner's go. **The contract to deploy is v4b**, on branch `cage-v4b` (worktree `../sealed-cage-v4b`). The judge wired to it is branch `v4b-wire` (worktree `../sealed-cage-v4b-wire`), and the Hall's is `v4-staging` in sealed-hand.
+**Status: not deployed.** Every chain step needs the owner's go. **The contract to deploy is v4b**, on branch `cage-v4b` (its own worktree). The judge wired to it is branch `v4b-wire` (worktree `<v4b-wire worktree>`), and the Hall's is `v4-staging` in sealed-hand.
 
 ## v4b, 2026-11-05: 11 circuits, so the locked deploy fits one transaction
 
@@ -276,7 +276,7 @@ The judge drops any line naming a stand that has run out, or would by the time t
 0. **`wallet-app/src/cage.js:125-160`:** read `atRisk`, the epoch and the seat count from their new places (see the first table). Line numbers in this repo move: another job is editing it.
 1. **`public/js/wallet.js:651`:** `stand` passes `now`, worked out per try as `sit` does at `:647`.
 2. **`public/js/wallet.js:495,500`:** `deposit`, `bring-deposit-go` and `bring-add-go` disabled while seated. The cage refuses it anyway, before anything is sent, so this is about not offering a button that can't work.
-3. **`wallet-app/scripts/copy-contract.mjs`:** run it with `SEALED_CAGE_DIR=../sealed-cage-v4`, then rebuild. By default it reads the main checkout.
+3. **`wallet-app/scripts/copy-contract.mjs`:** run it with `SEALED_CAGE_DIR=<v4 worktree>`, then rebuild. By default it reads the main checkout.
 4. **`src/platform/cage-table.js:119`, the `standing` op:** the judge now sends `standUntil`, unix seconds. The Worker has to get that player's last entry out before then, or their loss can't be debited. This is the one that matters: a player who sees a bad hand can stand and then use the turn clock.
    - 15 s turns put a slow round at 23 minutes (NOTES.md), and a stand can be back-dated to leave 25. That fits, narrowly.
    - A carried pot produces no entry until it's paid (`platform/cage.js:155`), so a standing player in a carried pot could run past the deadline. Their last round must end with an entry, whatever the pot does.
@@ -313,8 +313,8 @@ The contract is locked once deployed, so these are the last chance. Findings are
 `acceptJudge` and `settleRound` have never landed on preprod. A locked deploy, a `Counter` table, `withdraw` of an expired stand and the races below haven't either. Proofs for `stand`, `deposit`, `sit`, `withdraw` and a full `settleBatch` have been made locally with throwaway keys, and none has gone to a network. Use a separate wallet so the running judge isn't touched, and keep the escape short so the waits are short. **Slack has to stay well under escape, and above the 60 s that `cage.mjs` declares behind the clock:**
 
 ```bash
-cd ../sealed-cage-v4
-ln -s ../sealed-cage/.wallets .wallets     # the wallets stay in one place. Never run two processes on one wallet
+cd <v4 worktree>
+ln -s <main checkout>/.wallets .wallets     # the wallets stay in one place. Never run two processes on one wallet
 export CAGE_FILE=deployment.cage4-test.json
 node scripts/cage.mjs a deploy 300 600 0 1000 120
 ```
@@ -350,7 +350,7 @@ As of 2026-11-04 09:54 PT, cage #3 holds **176 tNIGHT across 2 ids, out of 20 id
 
 **2. Drain.** Players finish, and the judge settles and frees seats as usual.
 ```bash
-cd ../sealed-cage-v4 && npm run -s compile:cage3
+cd <v4 worktree> && npm run -s compile:cage3
 CAGE_BUILD=contracts/managed/cage3 node scripts/cage-balances.mjs 802bf6bb1759ced14f3ffd39dcb56bc6e4051ff09bea1194f9b16967fcfe5bf6
 ```
 *Check:* no table with a player on it.
@@ -363,7 +363,7 @@ CAGE_BUILD=contracts/managed/cage3 node scripts/cage-balances.mjs 802bf6bb1759ce
 } else if (mode === 'rescue-id') { await call('rescue', cageKey(), [Buffer.from(args[0], 'hex')]);
 ```
 ```bash
-cd ../sealed-cage
+cd <main checkout>
 CAGE_FILE=deployment.cage3.json node scripts/cage.mjs judge rescue-id <id>     # for each id the script lists
 ```
 *Check:* the script says `ids with money: 0`.
@@ -372,24 +372,24 @@ No player has to do anything, and nobody's key is used. Each id's whole balance 
 
 **5. Deploy v4.**
 ```bash
-cd ../sealed-cage-v4
-ln -sfn ../sealed-cage/.wallets .wallets
+cd <v4 worktree>
+ln -sfn <main checkout>/.wallets .wallets
 CAGE_FILE=deployment.cage4.json node scripts/cage.mjs judge deploy-size 1800 2700 0 1000 300 2592000
 CAGE_FILE=deployment.cage4.json node scripts/cage.mjs judge deploy 1800 2700 0 1000 300 2592000
 CAGE_FILE=deployment.cage4.json node scripts/cage.mjs judge state
 node scripts/cage-balances.mjs <new address>
 ```
-*Check:* `FITS` from `deploy-size` (about 29,000 of 31,997 bytes written), then `LOCKED`, escape 1800, delay 2700, roundCap 1000, slack 300, maxGrant 2592000s, 6 seats, and the judge is the judge's id. **The worktree and the plist:** these commands, and `launchd/com.example.sealed-cage-judge.plist` (`WorkingDirectory`), still name `../sealed-cage-v4`, the 14-circuit v4. The cage to deploy is v4b with L1, and its judge is `v4b-wire`: point them at `../sealed-cage-v4b-wire` before the cut-over.
+*Check:* `FITS` from `deploy-size` (about 29,000 of 31,997 bytes written), then `LOCKED`, escape 1800, delay 2700, roundCap 1000, slack 300, maxGrant 2592000s, 6 seats, and the judge is the judge's id. **The worktree and the plist:** these commands, and `launchd/com.example.sealed-cage-judge.plist` (`WorkingDirectory`), still name `../sealed-cage-v4`, the 14-circuit v4. The cage to deploy is v4b with L1, and its judge is `v4b-wire`: point them at `<v4b-wire worktree>` before the cut-over.
 
 **6. Point the Worker at it.** Set `CAGE_ADDRESS` (item 7), deploy the Worker and the rebuilt wallet page, and turn off the drain switch.
 *Check:* `address` in `GET /judge/tables` is the new one.
 
-**7. Start the judge on v4, under launchd,** from the worktree. It gets a fresh `.judge/` there, so the cage #3 journal is left alone. The plist's Worker and token file are the ones the running judge uses (pid 155 today), and the judge stops if the Worker's address isn't the cage's. launchd doesn't read your shell profile, so the endpoints come from the env file named in `ENDPOINTS_ENV`, as `endpoints.mjs` reads them. Check first that nothing the old judge needed came from the shell.
+**7. Start the judge on v4, under launchd,** from the worktree. It gets a fresh `.judge/` there, so the cage #3 journal is left alone. The plist's Worker and token file are the ones the running judge uses, and the judge stops if the Worker's address isn't the cage's. launchd doesn't read your shell profile, so set `ENDPOINTS_ENV` (the env file with the node and indexer addresses) in the plist's `EnvironmentVariables`; `endpoints.mjs` has no default file and reports the endpoints missing without it. Check first that nothing the old judge needed came from the shell.
 
 The old judge has to be gone first (step 3). The label is the same as cage #3's plist on purpose: launchd keeps one job per label, so the two can't both be loaded on one wallet.
 ```bash
 pgrep -fl 'scripts/judge.mjs'                    # CHECK: prints only the preview judge, if that's running. Not the cage #3 one
-cd ../sealed-cage-v4
+cd <v4 worktree>
 mkdir -p logs
 plutil -lint launchd/com.example.sealed-cage-judge.plist
 ls .wallets/judge.staging-token deployment.cage4.json

@@ -15,6 +15,7 @@
 //   --build  builds that compiled contract's locked deploy, unproven and unbalanced, and prices it. Balancing adds a DUST spend; the landed
 //            cage #3 deploy shows how much (185 bytes written over its unproven build)
 // `node scripts/cage.mjs <wallet> deploy-size ...` prices the real thing: built, proven and balanced by that wallet, then released, not sent.
+import path from 'node:path';
 import { loadEndpoints } from './endpoints.mjs';
 const L = await import('@midnight-ntwrk/midnight-js-protocol/ledger');
 const EP = loadEndpoints();
@@ -97,6 +98,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   for (let k = 0; k < argv.length; k++) {
     if (argv[k] === '--tx') { const h = argv[++k]; const x = await landed(h); console.log(`landed tx ${h.slice(0, 16)}… (block ${x.height})`, JSON.stringify(price(params, limit, x.tx))); }
-    if (argv[k] === '--build') { const d = argv[++k]; console.log(`build ${d.replace(/.*workspace\//, '../').replace(/.*scratchpad\//, 'scratchpad/')} (unproven, unbalanced; balancing adds about ${BALANCING_BYTES_WRITTEN} bytes written)`, JSON.stringify(price(params, limit, await buildDeploy(d)))); }
+    if (argv[k] === '--build') { const d = argv[++k]; console.log(`build ${path.relative(process.cwd(), d) || '.'} (unproven, unbalanced; balancing adds about ${BALANCING_BYTES_WRITTEN} bytes written)`, JSON.stringify(price(params, limit, await buildDeploy(d)))); }
   }
 }

@@ -1,0 +1,40 @@
+// endpoints.mjs and cage-ng.mjs read no default path (outside reviews 12-07 and 12-18).
+// Each case runs in a child process with a clean environment and an empty home folder, so nothing real is read or sent.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const home = () => fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'hall-cage-home-'));
+const ENV_LINES = 'NIGHTGATE_NODE_URL=wss://node.invalid\nNIGHTGATE_INDEXER_HTTP_URL=https://indexer.invalid/api\nNIGHTGATE_INDEXER_WS_URL=wss://indexer.invalid/ws\n';
+const node = (args, env) => {
+  try { return { code: 0, out: execFileSync(process.execPath, args, { cwd: ROOT, env: { PATH: process.env.PATH, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }) }; }
+  catch (e) { return { code: e.status, out: `${e.stdout}${e.stderr}` }; }
+};
+const missing = (env) => JSON.parse(node(['--input-type=module', '-e', "const m = await import('./scripts/endpoints.mjs'); console.log(JSON.stringify(m.loadEndpoints().missing));"], env).out);
+
+test('endpoints: with no ENDPOINTS_ENV, an env file in another checkout under the home folder is never read', () => {
+  const h = home();
+  for (const d of ['workspace/notary', 'workspace/halfhand-notary']) { fs.mkdirSync(path.join(h, d), { recursive: true }); fs.writeFileSync(path.join(h, d, '.env'), ENV_LINES); }
+  assert.deepEqual(missing({ HOME: h }), ['node', 'indexer', 'indexerWS']);
+  fs.rmSync(h, { recursive: true });
+});
+
+test('endpoints: a file named in ENDPOINTS_ENV is read; a named file that is not there is reported, not skipped', () => {
+  const h = home(); const f = path.join(h, 'endpoints.env'); fs.writeFileSync(f, ENV_LINES);
+  assert.deepEqual(missing({ HOME: h, ENDPOINTS_ENV: f }), []);
+  assert.deepEqual(missing({ HOME: h, ENDPOINTS_ENV: path.join(h, 'gone.env') }), ['node', 'indexer', 'indexerWS', 'ENDPOINTS_ENV (names a file that is not there)']);
+  assert.deepEqual(missing({ HOME: h, ENDPOINTS_ENV: '' }), ['node', 'indexer', 'indexerWS'], 'empty means unset');
+  fs.rmSync(h, { recursive: true });
+});
+
+test('cage-ng: without NOTARY_DIR it stops before anything loads or is sent (exit 2)', () => {
+  const h = home();
+  const r = node(['scripts/cage-ng.mjs', '1', '1'], { HOME: h, DRY: '1' });
+  assert.equal(r.code, 2, r.out); assert.match(r.out, /set NOTARY_DIR .*Nothing was sent/);
+  fs.rmSync(h, { recursive: true });
+});
