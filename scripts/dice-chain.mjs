@@ -19,6 +19,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { randomBytes } from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { inspect } from 'node:util';
+import { resolve as resolvePath } from 'node:path';
 import { openWallet as openL9Wallet, endpointsEnv, balancesLine, dustOf, PROOF_SERVER } from './l9-wallet.mjs';
 import { providersFor as cageProviders, publicData, probeLanded, closeChain } from './l9-cage.mjs';
 
@@ -89,11 +90,13 @@ const dustNum = (d) => Number(d / 1_000_000_000_000n) / 1000;
 export async function openWallet(who) {
   if (!ALLOWED.has(who)) throw new Error(`STOP: dice-proof only runs on the test wallets a and b, not "${who}"`);
   // l9-wallet reads .wallets/<who>.seed and keeps .wallets/<who><L9_STATE_TAG>.l9-state.json, relative to the working directory
+  // 12-18: no default (it named a private checkout's wallet state); a relative path is read from where you ran this; a named file that is missing stops
+  const from = process.env.DICE_RESTORE_FROM ? resolvePath(process.env.DICE_RESTORE_FROM) : null;
+  if (from && !existsSync(from)) throw new Error(`STOP: DICE_RESTORE_FROM names a file that is not there. Nothing was sent.`);
   process.chdir(HERE('..'));
   process.env.L9_STATE_TAG = '-dice';
   const own = `${WALLET_DIR}/${who}-dice.l9-state.json`;
-  const from = process.env.DICE_RESTORE_FROM;   // 12-18: no default (it named a private checkout's wallet state)
-  if (!existsSync(own) && from && existsSync(from)) process.env.L9_RESTORE_FROM = from; else delete process.env.L9_RESTORE_FROM;
+  if (!existsSync(own) && from) process.env.L9_RESTORE_FROM = from; else delete process.env.L9_RESTORE_FROM;
   const w = await openL9Wallet(who, log);
   const W = { who, wallet: w.wallet, l9: w, stateFile: w.stateFile, proofs: [], queue: Promise.resolve(), lastId: null, sentAt: null, txBytes: null };
   W.save = w.save;

@@ -122,7 +122,7 @@ npx wrangler deploy --config wrangler.staging.toml --var DICE_PROOF:on --var DIC
 
 # In sealed-cage, branch dice-proof
 DICE_HOUSE_URL=https://sealed-hand-staging.halfhand.workers.dev node scripts/dice-house.mjs
-node scripts/e2e-dice-proof.mjs https://sealed-hand-staging.halfhand.workers.dev <Hall checkout> <shots dir>
+CAGE3_DEPLOYMENT=<cage checkout>/deployment.cage3.json node scripts/e2e-dice-proof.mjs https://sealed-hand-staging.halfhand.workers.dev <Hall checkout> <shots dir>
 
 # And off again
 npx wrangler deploy --config wrangler.staging.toml

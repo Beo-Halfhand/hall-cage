@@ -271,7 +271,7 @@ The judge drops any line naming a stand that has run out, or would by the time t
 
 ## Must be done before the deploy
 
-**In `sealed-hand-dice` (another job owns it, so nothing there is edited here):**
+**In the dice table's own checkout (another job owns it, so nothing there is edited here):**
 
 0. **`wallet-app/src/cage.js:125-160`:** read `atRisk`, the epoch and the seat count from their new places (see the first table). Line numbers in this repo move: another job is editing it.
 1. **`public/js/wallet.js:651`:** `stand` passes `now`, worked out per try as `sit` does at `:647`.
@@ -289,7 +289,7 @@ The judge drops any line naming a stand that has run out, or would by the time t
 
 **Elsewhere:**
 
-8. `sealed-sponsor/policy.json:6` and `hall-agents/scripts/challenge-demo.mjs:53` name cage #3.
+8. The sponsor's policy file and the agents' challenge demo name cage #3.
 9. **Judge, not done here:** rank 6 of the Omega report (don't pause near the deadline, retry a failed batch one table at a time). With v4 a settle breaks at most once per seat it names, and only if that player stands just then. So three failures, and with them a 3-minute pause, need at least three colluding players in one round, or in one batch across tables. A failed batch still fails every table in it, so do this before the deploy. It needs no redeploy.
 10. **The judge goes under launchd when v4 deploys (The owner's decision).** `judge.mjs` exits with 75 on a stuck sync and nothing restarts it today, so the tables die 30 minutes later. `launchd/com.example.sealed-cage-judge.plist` now points at v4. **Written, not loaded:** the steps are in cut-over step 7.
 
@@ -379,7 +379,7 @@ CAGE_FILE=deployment.cage4.json node scripts/cage.mjs judge deploy 1800 2700 0 1
 CAGE_FILE=deployment.cage4.json node scripts/cage.mjs judge state
 node scripts/cage-balances.mjs <new address>
 ```
-*Check:* `FITS` from `deploy-size` (about 29,000 of 31,997 bytes written), then `LOCKED`, escape 1800, delay 2700, roundCap 1000, slack 300, maxGrant 2592000s, 6 seats, and the judge is the judge's id. **The worktree and the plist:** these commands, and `launchd/com.example.sealed-cage-judge.plist` (`WorkingDirectory`), still name `../sealed-cage-v4`, the 14-circuit v4. The cage to deploy is v4b with L1, and its judge is `v4b-wire`: point them at `<v4b-wire worktree>` before the cut-over.
+*Check:* `FITS` from `deploy-size` (about 29,000 of 31,997 bytes written), then `LOCKED`, escape 1800, delay 2700, roundCap 1000, slack 300, maxGrant 2592000s, 6 seats, and the judge is the judge's id. **The worktree and the plist:** these commands, and `launchd/com.example.sealed-cage-judge.plist` (`WorkingDirectory`), still name the 14-circuit v4's worktree. The cage to deploy is v4b with L1, and its judge is `v4b-wire`: point them at `<v4b-wire worktree>` before the cut-over.
 
 **6. Point the Worker at it.** Set `CAGE_ADDRESS` (item 7), deploy the Worker and the rebuilt wallet page, and turn off the drain switch.
 *Check:* `address` in `GET /judge/tables` is the new one.

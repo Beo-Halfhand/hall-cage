@@ -98,6 +98,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
   for (let k = 0; k < argv.length; k++) {
     if (argv[k] === '--tx') { const h = argv[++k]; const x = await landed(h); console.log(`landed tx ${h.slice(0, 16)}… (block ${x.height})`, JSON.stringify(price(params, limit, x.tx))); }
-    if (argv[k] === '--build') { const d = argv[++k]; console.log(`build ${path.relative(process.cwd(), d) || '.'} (unproven, unbalanced; balancing adds about ${BALANCING_BYTES_WRITTEN} bytes written)`, JSON.stringify(price(params, limit, await buildDeploy(d)))); }
+    if (argv[k] === '--build') { const d = argv[++k]; console.log(`build ${path.basename(path.resolve(d))} (unproven, unbalanced; balancing adds about ${BALANCING_BYTES_WRITTEN} bytes written)`, JSON.stringify(price(params, limit, await buildDeploy(d)))); }
   }
 }

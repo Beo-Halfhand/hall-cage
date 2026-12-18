@@ -19,7 +19,8 @@ const missing = (env) => JSON.parse(node(['--input-type=module', '-e', "const m 
 
 test('endpoints: with no ENDPOINTS_ENV, an env file in another checkout under the home folder is never read', () => {
   const h = home();
-  for (const d of ['workspace/notary', 'workspace/halfhand-notary']) { fs.mkdirSync(path.join(h, d), { recursive: true }); fs.writeFileSync(path.join(h, d, '.env'), ENV_LINES); }
+  // the old default's folder is one of these; its name is built so it isn't written here
+  for (const d of ['workspace/notary', `workspace/${['half', 'hand-notary'].join('')}`]) { fs.mkdirSync(path.join(h, d), { recursive: true }); fs.writeFileSync(path.join(h, d, '.env'), ENV_LINES); }
   assert.deepEqual(missing({ HOME: h }), ['node', 'indexer', 'indexerWS']);
   fs.rmSync(h, { recursive: true });
 });

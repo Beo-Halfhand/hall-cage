@@ -1,6 +1,6 @@
 // The receipt page's own "Check this round" in a real browser, as a stranger would press it (no wallet, no key). Exits 1 on any failed line.
 //   node scripts/check-receipt-page.mjs <workerUrl> <receipt number | url path> [...]
-// Lines come out as `pass`, `fail` or `word` (a thing the page says it cannot check). Needs playwright-core: PLAYWRIGHT_CORE or the Hall package's copy.
+// Lines come out as `pass`, `fail` or `word` (a thing the page says it cannot check). Needs playwright-core (not a dependency of this repo): install it next to the repo, or set PLAYWRIGHT_CORE to its index.mjs.
 import { pathToFileURL } from 'node:url';
 const [BASE, ...which] = process.argv.slice(2);
 if (!BASE || !which.length) throw new Error('usage: check-receipt-page.mjs <workerUrl> <receipt number | /receipt/n> ...');

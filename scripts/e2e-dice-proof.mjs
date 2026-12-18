@@ -25,7 +25,9 @@ const STAKE = BigInt(process.env.E2E_STAKE ?? 60);
 const NIGHT = 1_000_000n;
 mkdirSync(SHOTS, { recursive: true });
 const DICE = JSON.parse(readFileSync(DEPLOY_FILE, 'utf8')).address;
-const CAGE = JSON.parse(readFileSync(new URL('../../sealed-cage/deployment.cage3.json', import.meta.url), 'utf8')).address;
+// cage #3's deployment file (its address only), named in CAGE3_DEPLOYMENT: no default into another checkout (12-18)
+if (!process.env.CAGE3_DEPLOYMENT) { console.error('set CAGE3_DEPLOYMENT to cage #3\'s deployment.cage3.json. Nothing was sent.'); process.exit(2); }
+const CAGE = JSON.parse(readFileSync(process.env.CAGE3_DEPLOYMENT, 'utf8')).address;
 const cageDir = new URL('../contracts/managed/sealed-cage', import.meta.url).pathname;
 const cageModule = await import('../contracts/managed/sealed-cage/contract/index.js');
 const cageCompiled = CompiledContract.make('SealedCage', cageModule.Contract).pipe(CompiledContract.withWitnesses({ secretKey: ({ privateState }) => [privateState, privateState.sk] }), CompiledContract.withCompiledFileAssets(cageDir));
