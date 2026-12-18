@@ -10,7 +10,8 @@
 //
 // Wallets: only `a` and `b`. Each keeps its OWN ledger 9 state, .wallets/<who>-dice.l9-state.json (600), so another script using the
 // same wallet (cage.mjs, the e2e drivers) never shares a state file with this one. The first run restores from DICE_RESTORE_FROM (a saved
-// <who>.l9-state.json you name; no default) if there is no state yet.
+// l9-state.json you name; no default) if there is no state yet. Write {who} in it (e.g. saved/{who}.l9-state.json) to restore both
+// wallets; without {who} it is for wallet a only. It is read once, from where you ran the script.
 //
 // Not ported (ledger 8 only, they build alternative contracts or use the 4.1.1 provider APIs): compiledFrom, CompiledContract, ledgerV,
 // NodeZkConfigProvider, runtimePin. dice-rounds.mjs, dice-mutants.mjs and the e2e-dice-proof drivers still need them.
@@ -87,11 +88,13 @@ const dustApplied = (s) => { const p = s.dust?.progress; return p?.appliedIndex 
 const isDustLag = (e) => /\b170\b|InvalidDustSpendProof/i.test(`${e?.message ?? ''} ${inspect(e?.cause ?? '', { depth: 4 })}`);
 const dustNum = (d) => Number(d / 1_000_000_000_000n) / 1000;
 
+const RESTORE_FROM = process.env.DICE_RESTORE_FROM ? resolvePath(process.env.DICE_RESTORE_FROM) : null;   // once, before any chdir
 export async function openWallet(who) {
   if (!ALLOWED.has(who)) throw new Error(`STOP: dice-proof only runs on the test wallets a and b, not "${who}"`);
   // l9-wallet reads .wallets/<who>.seed and keeps .wallets/<who><L9_STATE_TAG>.l9-state.json, relative to the working directory
   // 12-18: no default (it named a private checkout's wallet state); a relative path is read from where you ran this; a named file that is missing stops
-  const from = process.env.DICE_RESTORE_FROM ? resolvePath(process.env.DICE_RESTORE_FROM) : null;
+  if (RESTORE_FROM && !RESTORE_FROM.includes('{who}') && who !== 'a') throw new Error('STOP: DICE_RESTORE_FROM has no {who} in it, so it is for wallet a only. Nothing was sent.');
+  const from = RESTORE_FROM ? RESTORE_FROM.replaceAll('{who}', who) : null;
   if (from && !existsSync(from)) throw new Error(`STOP: DICE_RESTORE_FROM names a file that is not there. Nothing was sent.`);
   process.chdir(HERE('..'));
   process.env.L9_STATE_TAG = '-dice';

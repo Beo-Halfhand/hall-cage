@@ -1,5 +1,5 @@
 /**
- * Midnight endpoints for escrow-self.mjs and pot-runner.mjs — 2026-11-01.
+ * Midnight endpoints for this repo's scripts — 2026-11-01.
  * Order per endpoint: MIDNIGHT_* in the shell, then NIGHTGATE_* in the shell, then NIGHTGATE_* in ENDPOINTS_ENV
  * (an env file you name; no default. Point it at the file your NIGHTGATE setup already uses for its node + indexer).
  * Only these three names are read from that file: NIGHTGATE_NODE_URL, NIGHTGATE_INDEXER_HTTP_URL, NIGHTGATE_INDEXER_WS_URL.

@@ -17,11 +17,16 @@ const node = (args, env) => {
 };
 const missing = (env) => JSON.parse(node(['--input-type=module', '-e', "const m = await import('./scripts/endpoints.mjs'); console.log(JSON.stringify(m.loadEndpoints().missing));"], env).out);
 
-test('endpoints: with no ENDPOINTS_ENV, an env file in another checkout under the home folder is never read', () => {
+test('endpoints: with no ENDPOINTS_ENV, nothing under the home folder is looked at or read', () => {
   const h = home();
-  // the old default's folder is one of these; its name is built so it isn't written here
-  for (const d of ['workspace/notary', `workspace/${['half', 'hand-notary'].join('')}`]) { fs.mkdirSync(path.join(h, d), { recursive: true }); fs.writeFileSync(path.join(h, d, '.env'), ENV_LINES); }
-  assert.deepEqual(missing({ HOME: h }), ['node', 'indexer', 'indexerWS']);
+  // every path the loader checks or reads is recorded; with no ENDPOINTS_ENV there must be none under the home folder
+  const probe = "import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; const seen = [];"
+    + " for (const k of ['existsSync', 'readFileSync', 'statSync', 'accessSync', 'openSync']) { const o = fs[k]; fs[k] = (p, ...a) => { seen.push(String(p)); return o.call(fs, p, ...a); }; }"
+    + " syncBuiltinESMExports(); const m = await import('./scripts/endpoints.mjs'); const r = m.loadEndpoints();"
+    + " console.log(JSON.stringify({ missing: r.missing, home: seen.filter((p) => p.startsWith(process.env.HOME)) }));";
+  const r = node(['--input-type=module', '-e', probe], { HOME: h });
+  assert.equal(r.code, 0, r.out);
+  assert.deepEqual(JSON.parse(r.out), { missing: ['node', 'indexer', 'indexerWS'], home: [] });
   fs.rmSync(h, { recursive: true });
 });
 

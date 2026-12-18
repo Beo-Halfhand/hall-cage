@@ -290,7 +290,7 @@ The judge drops any line naming a stand that has run out, or would by the time t
 **Elsewhere:**
 
 8. The sponsor's policy file and the agents' challenge demo name cage #3.
-9. **Judge, not done here:** rank 6 of the Omega report (don't pause near the deadline, retry a failed batch one table at a time). With v4 a settle breaks at most once per seat it names, and only if that player stands just then. So three failures, and with them a 3-minute pause, need at least three colluding players in one round, or in one batch across tables. A failed batch still fails every table in it, so do this before the deploy. It needs no redeploy.
+9. **Judge, not done here:** rank 6 of an earlier internal review (don't pause near the deadline, retry a failed batch one table at a time). With v4 a settle breaks at most once per seat it names, and only if that player stands just then. So three failures, and with them a 3-minute pause, need at least three colluding players in one round, or in one batch across tables. A failed batch still fails every table in it, so do this before the deploy. It needs no redeploy.
 10. **The judge goes under launchd when v4 deploys (The owner's decision).** `judge.mjs` exits with 75 on a stuck sync and nothing restarts it today, so the tables die 30 minutes later. `launchd/com.example.sealed-cage-judge.plist` now points at v4. **Written, not loaded:** the steps are in cut-over step 7.
 
 ## Decide before the deploy
@@ -423,4 +423,4 @@ tail -5 logs/judge.launchd.log | cut -c1-120
 
 Never run two judges or a judge and `cage.mjs` on one wallet at the same time: they spend the same coins.
 
-Cage #3 can't be locked now, and its maintenance key is probably gone (Omega report §1). So say this plainly when publishing: cage #3 stays "probably unchangeable, not provably", and v4 is the first provably locked cage.
+Cage #3 can't be locked now, and its maintenance key is probably gone (an earlier internal review). So say this plainly when publishing: cage #3 stays "probably unchangeable, not provably", and v4 is the first provably locked cage.

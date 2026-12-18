@@ -120,7 +120,8 @@ DICE_PROOF_DIR=<dice-proof checkout> node scripts/preview-build.mjs
 tr -d '\n' < <dice-proof checkout>/.dice-state/house.token | npx wrangler secret put DICE_HOUSE_TOKEN --config wrangler.staging.toml
 npx wrangler deploy --config wrangler.staging.toml --var DICE_PROOF:on --var DICE_PROOF_ADDRESS:<address>
 
-# In sealed-cage, branch dice-proof
+# In the cage checkout, on the dice-proof work (note 12-18: e2e-dice-proof.mjs and e2e-dice-proof-hall.mjs were written for
+# ledger 8 and don't load on today's ledger 9 dice-chain.mjs: they need a port before this step runs)
 DICE_HOUSE_URL=https://sealed-hand-staging.halfhand.workers.dev node scripts/dice-house.mjs
 CAGE3_DEPLOYMENT=<cage checkout>/deployment.cage3.json node scripts/e2e-dice-proof.mjs https://sealed-hand-staging.halfhand.workers.dev <Hall checkout> <shots dir>
 

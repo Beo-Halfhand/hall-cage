@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { contractModule, DEPLOY_FILE, env, hex, ledgerV, log, NodeZkConfigProvider, openWallet, probeTx, readLedger, receipt, sleep, stop, unhex, WALLET_DIR, ZK } from './dice-chain.mjs';
 import * as J from './dice-fair.mjs';
 // The Hall-package helpers and the cage's v4b build come from that checkout, named in CAGE_HALL_DIR (no default, 12-18).
-const CAGE_HALL_DIR = process.env.CAGE_HALL_DIR;
+const CAGE_HALL_DIR = process.env.CAGE_HALL_DIR ? resolve(process.env.CAGE_HALL_DIR) : '';   // once, before openWallet's chdir
 if (!CAGE_HALL_DIR) { console.error('set CAGE_HALL_DIR to the cage checkout that holds scripts/e2e-hall.mjs and the v4b build. Nothing was sent.'); process.exit(2); }
 const { bringAtTheCage, chooseTnight, leaveForTheHall, secs, sitFromTheCage, textOf, withdrawAll } = await import(pathToFileURL(resolve(CAGE_HALL_DIR, 'scripts/e2e-hall.mjs')).href);
 
