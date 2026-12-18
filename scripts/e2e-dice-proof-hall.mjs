@@ -19,7 +19,8 @@ if (!CAGE_HALL_DIR) { console.error('set CAGE_HALL_DIR to the cage checkout that
 const { bringAtTheCage, chooseTnight, leaveForTheHall, secs, sitFromTheCage, textOf, withdrawAll } = await import(pathToFileURL(resolve(CAGE_HALL_DIR, 'scripts/e2e-hall.mjs')).href);
 
 const { httpClientProvingProvider } = await import('@midnight-ntwrk/midnight-js-http-client-proof-provider');
-const [BASE, WORKTREE, SHOTS] = process.argv.slice(2);
+const [BASE, WORKTREE, SHOTS_ARG] = process.argv.slice(2);
+const SHOTS = SHOTS_ARG && resolve(SHOTS_ARG);   // from where you ran it: openWallet changes folder later
 if (!SHOTS) throw new Error('usage: e2e-dice-proof-hall.mjs <workerUrl> <sealed-hand worktree> <shots dir>');
 if (!/^https:\/\/sealed-hand-staging\.[a-z0-9-]+\.workers\.dev$/.test(BASE)) throw new Error('STOP: staging only');
 const { chromium } = createRequire(`${WORKTREE}/`)('playwright-core');
@@ -27,7 +28,7 @@ const ROUNDS = Number(process.env.E2E_ROUNDS ?? 2);
 const STAKE = process.env.E2E_STAKE ?? '60';
 mkdirSync(SHOTS, { recursive: true });
 const DICE = JSON.parse(readFileSync(DEPLOY_FILE, 'utf8')).address;
-const shot = (page, name) => page.screenshot({ path: join(SHOTS, `${name}.png`) }).catch(() => {});
+const shot = (page, name) => page.screenshot({ path: join(SHOTS, `${name}.png`) }).catch((e) => console.error(`screenshot ${name} not saved: ${e.message}`));
 const checks = [];
 const expect = (ok, what) => { checks.push({ ok, what }); log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); if (!ok) process.exitCode = 1; };
 

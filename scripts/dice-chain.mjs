@@ -132,7 +132,7 @@ async function dustCaughtUp(W, before) {
   }
 }
 
-const RECEIPTS = process.env.DICE_RECEIPTS ?? HERE('../logs/dice-rounds.jsonl');
+const RECEIPTS = process.env.DICE_RECEIPTS ? resolvePath(process.env.DICE_RECEIPTS) : HERE('../logs/dice-rounds.jsonl');   // from where you ran it
 mkdirSync(HERE('../logs'), { recursive: true });
 export const receipt = (row) => { appendFileSync(RECEIPTS, `${JSON.stringify({ at: new Date().toISOString(), ...row })}\n`); };
 

@@ -20,9 +20,9 @@ const missing = (env) => JSON.parse(node(['--input-type=module', '-e', "const m 
 test('endpoints: with no ENDPOINTS_ENV, nothing under the home folder is looked at or read', () => {
   const h = home();
   // every path the loader checks or reads is recorded; with no ENDPOINTS_ENV there must be none under the home folder
-  const probe = "import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; const seen = [];"
-    + " for (const k of ['existsSync', 'readFileSync', 'statSync', 'lstatSync', 'accessSync', 'openSync', 'readdirSync', 'readFile', 'stat', 'access', 'open', 'readdir', 'createReadStream']) { const o = fs[k]; fs[k] = (p, ...a) => { seen.push(String(p)); return o.call(fs, p, ...a); }; }"
-    + " for (const k of ['readFile', 'stat', 'lstat', 'access', 'open', 'readdir']) { const o = fs.promises[k]; fs.promises[k] = (p, ...a) => { seen.push(String(p)); return o.call(fs.promises, p, ...a); }; }"
+  const probe = "import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; import { fileURLToPath } from 'node:url'; const seen = [];"
+    + " for (const k of ['existsSync', 'readFileSync', 'statSync', 'lstatSync', 'accessSync', 'openSync', 'readdirSync', 'readFile', 'stat', 'lstat', 'access', 'open', 'readdir', 'createReadStream', 'opendirSync', 'opendir', 'realpathSync', 'realpath', 'exists', 'copyFileSync', 'cpSync']) { const o = fs[k]; if (typeof o !== 'function') continue; fs[k] = (p, ...a) => { seen.push(p instanceof URL ? fileURLToPath(p) : String(p)); return o.call(fs, p, ...a); }; }"
+    + " for (const k of ['readFile', 'stat', 'lstat', 'access', 'open', 'readdir', 'opendir', 'realpath']) { const o = fs.promises[k]; fs.promises[k] = (p, ...a) => { seen.push(p instanceof URL ? fileURLToPath(p) : String(p)); return o.call(fs.promises, p, ...a); }; }"
     + " const le = process.loadEnvFile; process.loadEnvFile = (p, ...a) => { seen.push(String(p ?? '.env')); return le.call(process, p, ...a); };"
     + " syncBuiltinESMExports(); const m = await import('./scripts/endpoints.mjs'); const r = m.loadEndpoints();"
     + " console.log(JSON.stringify({ missing: r.missing, home: seen.filter((p) => p.startsWith(process.env.HOME)) }));";
