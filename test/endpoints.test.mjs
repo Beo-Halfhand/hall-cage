@@ -21,12 +21,18 @@ test('endpoints: with no ENDPOINTS_ENV, nothing under the home folder is looked 
   const h = home();
   // every path the loader checks or reads is recorded; with no ENDPOINTS_ENV there must be none under the home folder
   const probe = "import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module'; const seen = [];"
-    + " for (const k of ['existsSync', 'readFileSync', 'statSync', 'accessSync', 'openSync']) { const o = fs[k]; fs[k] = (p, ...a) => { seen.push(String(p)); return o.call(fs, p, ...a); }; }"
+    + " for (const k of ['existsSync', 'readFileSync', 'statSync', 'lstatSync', 'accessSync', 'openSync', 'readdirSync', 'readFile', 'stat', 'access', 'open', 'readdir', 'createReadStream']) { const o = fs[k]; fs[k] = (p, ...a) => { seen.push(String(p)); return o.call(fs, p, ...a); }; }"
+    + " for (const k of ['readFile', 'stat', 'lstat', 'access', 'open', 'readdir']) { const o = fs.promises[k]; fs.promises[k] = (p, ...a) => { seen.push(String(p)); return o.call(fs.promises, p, ...a); }; }"
+    + " const le = process.loadEnvFile; process.loadEnvFile = (p, ...a) => { seen.push(String(p ?? '.env')); return le.call(process, p, ...a); };"
     + " syncBuiltinESMExports(); const m = await import('./scripts/endpoints.mjs'); const r = m.loadEndpoints();"
     + " console.log(JSON.stringify({ missing: r.missing, home: seen.filter((p) => p.startsWith(process.env.HOME)) }));";
   const r = node(['--input-type=module', '-e', probe], { HOME: h });
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(JSON.parse(r.out), { missing: ['node', 'indexer', 'indexerWS'], home: [] });
+  // the probe does see a read: with ENDPOINTS_ENV naming a file under the home folder, that path is recorded
+  fs.writeFileSync(path.join(h, 'named.env'), ENV_LINES);
+  const c = node(['--input-type=module', '-e', probe], { HOME: h, ENDPOINTS_ENV: path.join(h, 'named.env') });
+  assert.equal(c.code, 0, c.out); assert.ok(JSON.parse(c.out).home.includes(path.join(h, 'named.env')), c.out);
   fs.rmSync(h, { recursive: true });
 });
 

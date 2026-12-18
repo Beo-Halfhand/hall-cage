@@ -24,7 +24,7 @@ function fileValues() {
   return out;
 }
 
-/** ws(s):// → http(s)://, query string (project_id) kept — same as nightgate-tx nodeHttpUrlFor. */
+/** ws(s):// → http(s)://, query string (project_id) kept. */
 export function httpFor(wsUrl) {
   const u = new URL(wsUrl);
   if (u.protocol === "wss:") u.protocol = "https:"; else if (u.protocol === "ws:") u.protocol = "http:";

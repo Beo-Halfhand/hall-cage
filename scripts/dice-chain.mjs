@@ -35,8 +35,9 @@ const { httpClientProofProvider } = await import('@midnight-ntwrk/midnight-js-ht
 const HERE = (p) => new URL(p, import.meta.url).pathname;
 export const ZK = HERE('../packages/cage-l8/dice-proof');
 export const WALLET_DIR = HERE('../.wallets');
-export const STATE_DIR = process.env.DICE_STATE_DIR ?? HERE('../.dice-state');
-export const DEPLOY_FILE = process.env.DICE_FILE ?? HERE('../deployment.dice.json');
+// read once, from where you ran it: openWallet changes folder later (12-18)
+export const STATE_DIR = process.env.DICE_STATE_DIR ? resolvePath(process.env.DICE_STATE_DIR) : HERE('../.dice-state');
+export const DEPLOY_FILE = process.env.DICE_FILE ? resolvePath(process.env.DICE_FILE) : HERE('../deployment.dice.json');
 const ALLOWED = new Set(['a', 'b']);
 const DUST_WAIT_MS = 30_000;
 const MIN_DUST = 1_000_000_000_000_000n; // 1 DUST. Below this a wallet stops rather than run a round it can't finish.
@@ -93,12 +94,13 @@ export async function openWallet(who) {
   if (!ALLOWED.has(who)) throw new Error(`STOP: dice-proof only runs on the test wallets a and b, not "${who}"`);
   // l9-wallet reads .wallets/<who>.seed and keeps .wallets/<who><L9_STATE_TAG>.l9-state.json, relative to the working directory
   // 12-18: no default (it named a private checkout's wallet state); a relative path is read from where you ran this; a named file that is missing stops
-  if (RESTORE_FROM && !RESTORE_FROM.includes('{who}') && who !== 'a') throw new Error('STOP: DICE_RESTORE_FROM has no {who} in it, so it is for wallet a only. Nothing was sent.');
-  const from = RESTORE_FROM ? RESTORE_FROM.replaceAll('{who}', who) : null;
+  const own = `${WALLET_DIR}/${who}-dice.l9-state.json`;   // a wallet with its own state never restores
+  const restoring = RESTORE_FROM && !existsSync(own);
+  if (restoring && !RESTORE_FROM.includes('{who}') && who !== 'a') throw new Error('STOP: DICE_RESTORE_FROM has no {who} in it, so it is for wallet a only. Nothing was sent.');
+  const from = restoring ? RESTORE_FROM.replaceAll('{who}', who) : null;
   if (from && !existsSync(from)) throw new Error(`STOP: DICE_RESTORE_FROM names a file that is not there. Nothing was sent.`);
   process.chdir(HERE('..'));
   process.env.L9_STATE_TAG = '-dice';
-  const own = `${WALLET_DIR}/${who}-dice.l9-state.json`;
   if (!existsSync(own) && from) process.env.L9_RESTORE_FROM = from; else delete process.env.L9_RESTORE_FROM;
   const w = await openL9Wallet(who, log);
   const W = { who, wallet: w.wallet, l9: w, stateFile: w.stateFile, proofs: [], queue: Promise.resolve(), lastId: null, sentAt: null, txBytes: null };

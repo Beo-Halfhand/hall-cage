@@ -1,5 +1,6 @@
 // dice-chain.mjs DICE_RESTORE_FROM (outside review 12-18): no default, read once from where you ran it, {who} for both wallets.
-// Each case stops inside openWallet before any wallet is opened: an empty home folder, no endpoints, nothing is sent.
+// Each case stops inside openWallet before any wallet is opened: an empty home folder, unreachable endpoints, the state folder
+// in that home folder (not the checkout), nothing is sent.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const open = (who, env, cwd = ROOT) => {
   const h = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'hall-cage-home-'));
   const code = `const m = await import(${JSON.stringify(path.join(ROOT, 'scripts/dice-chain.mjs'))}); try { await m.openWallet(${JSON.stringify(who)}); console.log('OPENED'); } catch (e) { console.log(String(e.message)); } process.exit(0);`;
-  try { return execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd, env: { PATH: process.env.PATH, HOME: h, ...ENDPOINTS, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 }); }
+  try { return execFileSync(process.execPath, ['--input-type=module', '-e', code], { cwd, env: { PATH: process.env.PATH, HOME: h, DICE_STATE_DIR: path.join(h, 'dice-state'), ...ENDPOINTS, ...env }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 60_000 }); }
   finally { fs.rmSync(h, { recursive: true, force: true }); }
 };
 
