@@ -1,5 +1,7 @@
 # hall-cage
 
+This project is built on the Midnight Network.
+
 ## For judges
 
 The money side of the Hall, and the dice proof. Two Compact contracts, deployed on Midnight Preprod and in use by the live site:
