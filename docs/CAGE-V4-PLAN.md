@@ -291,7 +291,7 @@ The judge drops any line naming a stand that has run out, or would by the time t
 
 8. The sponsor's policy file and the agents' challenge demo name cage #3.
 9. **Judge, not done here:** rank 6 of an earlier internal review (don't pause near the deadline, retry a failed batch one table at a time). With v4 a settle breaks at most once per seat it names, and only if that player stands just then. So three failures, and with them a 3-minute pause, need at least three colluding players in one round, or in one batch across tables. A failed batch still fails every table in it, so do this before the deploy. It needs no redeploy.
-10. **The judge goes under launchd when v4 deploys (The owner's decision).** `judge.mjs` exits with 75 on a stuck sync and nothing restarts it today, so the tables die 30 minutes later. `launchd/com.example.sealed-cage-judge.plist` now points at v4. **Written, not loaded:** the steps are in cut-over step 7.
+10. **The judge goes under a process supervisor when v4 deploys (The owner's decision).** `judge.mjs` exits with 75 on a stuck sync and nothing restarts it today, so the tables die 30 minutes later. The supervisor's entry now points at v4. **Written, not loaded:** the steps are in cut-over step 7.
 
 ## Decide before the deploy
 
@@ -379,32 +379,27 @@ CAGE_FILE=deployment.cage4.json node scripts/cage.mjs judge deploy 1800 2700 0 1
 CAGE_FILE=deployment.cage4.json node scripts/cage.mjs judge state
 node scripts/cage-balances.mjs <new address>
 ```
-*Check:* `FITS` from `deploy-size` (about 29,000 of 31,997 bytes written), then `LOCKED`, escape 1800, delay 2700, roundCap 1000, slack 300, maxGrant 2592000s, 6 seats, and the judge is the judge's id. **The worktree and the plist:** these commands, and `launchd/com.example.sealed-cage-judge.plist` (`WorkingDirectory`), still name the 14-circuit v4's worktree. The cage to deploy is v4b with L1, and its judge is `v4b-wire`: point them at `<v4b-wire worktree>` before the cut-over.
+*Check:* `FITS` from `deploy-size` (about 29,000 of 31,997 bytes written), then `LOCKED`, escape 1800, delay 2700, roundCap 1000, slack 300, maxGrant 2592000s, 6 seats, and the judge is the judge's id. **The worktree and the supervisor:** these commands, and the supervisor entry's working directory, still name the 14-circuit v4's worktree. The cage to deploy is v4b with L1, and its judge is `v4b-wire`: point them at `<v4b-wire worktree>` before the cut-over.
 
 **6. Point the Worker at it.** Set `CAGE_ADDRESS` (item 7), deploy the Worker and the rebuilt wallet page, and turn off the drain switch.
 *Check:* `address` in `GET /judge/tables` is the new one.
 
-**7. Start the judge on v4, under launchd,** from the worktree. It gets a fresh `.judge/` there, so the cage #3 journal is left alone. The plist's Worker and token file are the ones the running judge uses, and the judge stops if the Worker's address isn't the cage's. launchd doesn't read your shell profile, so set `ENDPOINTS_ENV` (the env file with the node and indexer addresses) in the plist's `EnvironmentVariables`; `endpoints.mjs` has no default file and reports the endpoints missing without it. Check first that nothing the old judge needed came from the shell.
+**7. Start the judge on v4, under a process supervisor,** from the worktree. It gets a fresh `.judge/` there, so the cage #3 journal is left alone. The supervisor's entry names the same Worker and token file as the running judge, and the judge stops if the Worker's address isn't the cage's. A supervisor usually doesn't read your shell profile, so set `ENDPOINTS_ENV` (the env file with the node and indexer addresses) in the entry's own environment; `endpoints.mjs` has no default file and reports the endpoints missing without it. Check first that nothing the old judge needed came from the shell.
 
-The old judge has to be gone first (step 3). The label is the same as cage #3's plist on purpose: launchd keeps one job per label, so the two can't both be loaded on one wallet.
+The old judge has to be gone first (step 3). Give the new entry the same name as cage #3's on purpose: a supervisor keeps one job per name, so the two can't both run on one wallet.
 ```bash
 pgrep -fl 'scripts/judge.mjs'                    # CHECK: prints only the preview judge, if that's running. Not the cage #3 one
 cd <v4 worktree>
 mkdir -p logs
-plutil -lint launchd/com.example.sealed-cage-judge.plist
 ls .wallets/judge.staging-token deployment.cage4.json
 ```
-```bash
-cp launchd/com.example.sealed-cage-judge.plist ~/Library/LaunchAgents/
-launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.example.sealed-cage-judge.plist
-launchctl print gui/$(id -u)/com.example.sealed-cage-judge | grep -E 'state|pid'
-tail -5 logs/judge.launchd.log | cut -c1-120
-```
-*Check:* `state = running`, the first log line names the new cage, and a warm table appears.
+Then load the entry with your supervisor. It needs three settings: the worktree as the working directory, restart after any exit, and at least 60 s between restarts.
 
-**To stop it:** `launchctl bootout gui/$(id -u)/com.example.sealed-cage-judge`. A plain `kill` isn't enough: `KeepAlive` starts it again within 60 s (`ThrottleInterval`). It stops at the end of its cycle on the SIGTERM that `bootout` sends. Any exit, including a clean one, restarts it while it's loaded, which is what's wanted for code 75.
+*Check:* the supervisor says the judge is running, the first log line names the new cage, and a warm table appears.
 
-**Before the first load:** cage #3's copy of this plist in `~/Library/LaunchAgents` must not be loaded. `launchctl print gui/$(id -u)/com.example.sealed-cage-judge` should say it can't find the service.
+**To stop it:** unload the entry in the supervisor. A plain `kill` isn't enough, because the supervisor starts it again within 60 s. The judge stops at the end of its cycle on SIGTERM. Any exit, including a clean one, restarts it while the entry is loaded, which is what's wanted for code 75.
+
+**Before the first load:** cage #3's entry must not be loaded. Ask the supervisor for it by name: it should say there is no such job.
 
 **8. Prove it end to end.** `e2e-page.mjs`, `e2e-dice.mjs` and `e2e-table.mjs` on staging, plus a stand and a withdraw from the wallet page.
 

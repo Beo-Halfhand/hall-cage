@@ -145,7 +145,7 @@ The loop itself is in `scripts/judge-cycle.mjs`, with its wallet and network pas
 
 Each Worker's token file (600) holds, the same value as the Worker's `JUDGE_TOKEN` secret. Never print it. Only one judge may run per wallet, and `cage.mjs judge ...` must not run alongside it: they share `.wallets/judge.state.json`.
 
-**LaunchAgent:** `launchd/com.example.sealed-cage-judge.plist` points at cage v4, is written, and isn't loaded. The steps, including how to stop it, are in `docs/CAGE-V4-PLAN.md`, cut-over step 7.
+**Keeping the judge running:** run it under a process supervisor that restarts it. The settings it needs, and how to stop it, are in `docs/CAGE-V4-PLAN.md`, cut-over step 7.
 
 ## Keys
 Nothing secret belongs in this repo. Seeds, wallet state and cage keys live in `.wallets/` and are ignored by git. Never commit them, `.env` files, `.judge/`, or `deployment.*.json` (except `deployment.public.json`).
