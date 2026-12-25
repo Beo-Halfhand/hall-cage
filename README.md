@@ -151,7 +151,7 @@ Each Worker's token file (600) holds, the same value as the Worker's `JUDGE_TOKE
 Nothing secret belongs in this repo. Seeds, wallet state and cage keys live in `.wallets/` and are ignored by git. Never commit them, `.env` files, `.judge/`, or `deployment.*.json` (except `deployment.public.json`).
 
 ## Credits
-The transaction path and the keyless-pot idea come from [sworn-escrow](https://github.com/Beo-Halfhand/sworn-escrow). Game rules: Sealed Hand.
+The transaction path and the idea of a pot held by a contract come from [sworn-escrow](https://github.com/Beo-Halfhand/sworn-escrow). Game rules: Sealed Hand.
 
 ## License
 Apache-2.0: see `LICENSE` and `NOTICE`. Commits before 2026-11-12 were published under the MIT License.

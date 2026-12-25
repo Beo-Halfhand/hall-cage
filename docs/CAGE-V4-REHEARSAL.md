@@ -1,6 +1,6 @@
 # Cage v4b: preprod rehearsal
 
-**Every step from 2 on sends a transaction on preprod, with test money.** It deploys a throwaway locked cage with the real parameters, separate from everything live. It doesn't touch the running judges, the `judge` wallet, launchd, staging or the live Worker.
+**Every step from 2 on sends a transaction on Preprod, with tNIGHT.** It deploys a throwaway locked cage with the real parameters, separate from everything live. It doesn't touch the running judges, the `judge` wallet, launchd, staging or the live Worker.
 
 **Why v4b:** the 14-circuit v4 deploy was refused by preprod with `1010 … Transaction would exhaust the block limits`: one transaction may use at most 63.99% of any one block limit, which is 31,997 bytes written, and v4 wrote about 36,300. v4b has 11 circuits: a move is `seatByJudge` with a from-table, a revoke is a deposit of 0 with the empty permit, and a single settle is a batch of one. It also adds F5: no rescue of a balance while its permit is live. **And a batch holds 4 entries, not 8:** preprod lets a transaction take at most 2 µs a byte (15 ms at least) to dismiss, the 8-entry proof took 25.2 ms whatever it carried, so a settle under 12,594 bytes was refused (the first run, below). The 4-entry proof should take about 16.9 ms.
 
